@@ -17,3 +17,16 @@ firmware/**/secrets.h
 firmware/**/config.local.h
 firmware/**/.pio/
 deployment/**/dynamic-security.json
+
+# Local Word lock files and report drafting/rendering files (keep final deliverables).
+~$*
+docs/report/*
+!docs/report/README.md
+!docs/report/Bao_cao_IOT.docx
+!docs/report/assets/
+docs/report/assets/*
+!docs/report/assets/Sequence_NODO_Telemetry.png
+!docs/report/assets/Sequence_NODO_Telemetry.svg
+!docs/report/assets/Sequence_NODO_Dieu_khien.png
+!docs/report/assets/Sequence_NODO_Dieu_khien.svg
+hardware/photos/nodo-prototype-cutout.png

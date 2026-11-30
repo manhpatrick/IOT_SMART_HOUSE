@@ -2,6 +2,8 @@
 
 Ngày rà soát ban đầu: **13/11/2026**, theo đề “IoT và ứng dụng” nhóm đã cung cấp, đặc biệt mục 4, 5.2, 5.3, 6–8. Đây là kiểm tra repository và thực nghiệm phần mềm, không phải xác nhận của giảng viên. Không suy ra đã triển khai thực tế chỉ từ việc có thư mục hay mã nguồn.
 
+**Rà soát lại 16/11/2026:** người dùng xác nhận đã ghép phần cứng. Cần đồng bộ bản firmware đang nạp vì sketch trong repo vẫn legacy; các mô tả chưa ghép ngày 13–14/11 dưới đây giữ bối cảnh lịch sử, không phủ định xác nhận mới. Web hiện chỉ desktop; KDE dùng tối thiểu 6 mẫu giờ hợp lệ/1 ngày để đánh giá sơ bộ và có seed khởi tạo trong Docker local. Test phần mềm mới chạy đạt 56/56. Kịch bản và việc cần check theo đề: [EXAM-GUIDE](EXAM-GUIDE.md).
+
 **Cập nhật 14/11/2026:** Docker local đã build/chạy, MQTT lab đã nhận số đo MQTTX. Đã nhận firmware nền, tách secrets và ghi GPIO; chưa compile/nạp hay ghép BE vì topic/JSON còn khác. Trạng thái tổng hợp: [CURRENT-STATUS.md](CURRENT-STATUS.md); chi tiết [firmware/REVIEW.md](../firmware/REVIEW.md).
 
 ## Phạm vi một ESP32
@@ -17,7 +19,7 @@ Mục 4.2 yêu cầu **ít nhất một thiết bị vật lý**; từ hai node 
 | Nguồn và đặc điểm dữ liệu | Telemetry theo device ID, timestamp, nhiệt độ °C và độ ẩm %RH; nguồn demo/hardware/unknown. Chuỗi thời gian của một node climate | Login thành công do server ghi; lịch sử theo từng tài khoản, tối đa 1.000 sự kiện/90 ngày; có thể import audit cũ |
 | Tiền xử lý | Lọc giá trị sai; sắp theo thời gian; lấy mẫu cuối bucket 10 giây đã đóng; không nội suy khoảng mất mạng; chuẩn hóa bằng train; cửa sổ 12 điểm | Quy đổi Asia/Ho_Chi_Minh thành phút trong ngày; thời gian tuần hoàn 24 giờ; tối đa một mẫu/giờ/ngày, trọng số cân bằng theo ngày; loại hiện tại/tương lai và anomaly chưa xác nhận |
 | Mô hình/thuật toán | Elman RNN, 2 input → 8 hidden tanh → 2 output tuyến tính. Không phải LSTM. Dự báo bước tiếp theo rồi chấm sai số | Circular Gaussian KDE, bandwidth 60 phút; density thấp là giờ ít gặp. Mô hình thống kê học từ dữ liệu, không phải rule cấm đăng nhập ban đêm |
-| Huấn luyện/cấu hình | Tối thiểu 360 điểm đều sau resample; split 60/20/20 theo thời gian trước tạo cửa sổ; BPTT/Adam, tối đa 40 epoch, early stop; hiệu chỉnh ngưỡng từ validation | Ít nhất 20 mẫu trên 5 ngày; học lại theo lịch sử hợp lệ; hiệu chỉnh leave-one-day-out với median và MAD; không cần gradient/epoch |
+| Huấn luyện/cấu hình | Tối thiểu 360 điểm đều sau resample; split 60/20/20 theo thời gian trước tạo cửa sổ; BPTT/Adam, tối đa 40 epoch, early stop; hiệu chỉnh ngưỡng từ validation | Tối thiểu 6 mẫu giờ hợp lệ/1 ngày để đánh giá sơ bộ; học lại theo lịch sử + seed nếu bật; một ngày dùng leave-one-slot-out, nhiều ngày dùng leave-one-day-out, hiệu chỉnh median/MAD; không cần gradient/epoch |
 | Chỉ số đánh giá | MAE/RMSE theo °C/%RH, loss, baseline persistence; precision/recall/F1 trên tập test có nhãn; cần đo thêm báo giả/giờ và độ trễ thực tế | Precision/recall/F1, confusion matrix trên fixture giờ thường/hiếm; cần đánh giá lịch sử thực có xác nhận, tỷ lệ báo giả và cold start |
 | Kết quả thử nghiệm | Synthetic 132 điểm: TP=14, TN=114, FP=4, FN=0; precision 0,778; recall 1; F1 0,875 | Synthetic 24 sự kiện: TP=12, TN=12, FP=0, FN=0; F1=1 trên bộ fixture đơn giản |
 | Tích hợp hệ thống | MQTT → Telemetry → queue suy luận → AiResult/Alert → API và panel AI; 2 bucket bất thường mở cảnh báo, 3 bình thường kết thúc | Password hợp lệ → phân tích lịch sử trước lần hiện tại → LoginEvent/AccountAlert → banner và trang AI; chính chủ xác nhận “Đây là tôi/Không phải tôi” |
@@ -49,9 +51,9 @@ Firmware **không cần nằm trong container**. Để đáp ứng mục Docker,
 | 4.3 Giao thức | Topics, payload, ID, timestamp, QoS, ACK, timeout, chống trùng; adapter MQTT | Thực nghiệm ESP32 + broker; TLS và ACL thực |
 | 4.4 Backend | User/role, nhà/phòng, lifecycle, cấu hình, telemetry, lịch sử, CSV, cảnh báo, lệnh/ACK, audit | Demo thao tác trên board thật; kiểm tra khóa credential tại broker, không chỉ từ chối ở BE |
 | 4.5 Bảo mật | Hash mật khẩu, session, CSRF, validation, phân quyền chéo nhà và viewer; tests quyền/invalid input | Bằng chứng TLS, credential riêng board, ACL broker; threat model và kiểm chứng triển khai |
-| 4.6 Giao diện | Admin, operator/viewer và PWA; browser tests | Thử trên điện thoại thật qua HTTPS và luồng điều khiển thật |
+| 4.6 Giao diện | Web desktop admin, operator/viewer; browser tests; đã bỏ PWA/mobile | Thử các role, phân quyền và luồng điều khiển trên board; mobile không thuộc phạm vi hiện tại |
 | 6 Phân tích/thiết kế | Mô tả API/MQTT/lifecycle/quyền, sơ đồ luồng phần cứng và ERD nhà/phòng trong HOMES-AND-MOBILE | Hoàn thiện bộ thiết kế thống nhất: bối cảnh, use case, các lớp/kiến trúc, mạch vật lý, triển khai, ERD toàn hệ thống gồm AI, ít nhất 2 sequence, sơ đồ trạng thái, ma trận quyền và threat model |
-| 7 Kiểm thử | 40 test tự động backend/AI; 3 bộ browser; kế hoạch E/R/S/A và Docker D | Kết quả đo thực, log/ảnh/video, các chỉ tiêu độ trễ/mất gói/ổn định; test retained status R18 còn vấn đề đã ghi nhận |
+| 7 Kiểm thử | 56 test tự động backend/AI chạy đạt ngày 16/11; scripts browser và kế hoạch D/T/A/S | Kết quả đo thực, log/ảnh/video, các chỉ tiêu độ trễ/mất gói/ổn định; retained status T19 còn cần kiểm chứng |
 | 8.1 Repository | Đã chia thư mục, scripts/cấu hình, firmware nền đã tách secrets và GPIO theo mã | Firmware chưa tương thích BE, thiếu BOM/wiring/ảnh; cần lịch sử đóng góp từng thành viên, tag/release cuối và quyền giảng viên nếu private |
 | 8.2–8.4 | Tài liệu kỹ thuật và kịch bản test/demo | Báo cáo hoàn chỉnh 20–30 trang, bảng phân công, slide 8–12 trang, demo trực tiếp và video dự phòng |
 

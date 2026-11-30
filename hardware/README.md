@@ -1,17 +1,21 @@
-# Hồ sơ phần cứng
+# Phần cứng NODO
 
-**Trạng thái: đã có [GPIO mapping theo firmware](PINOUT.md); chưa có BOM, sơ đồ nối dây hoặc ảnh mạch đã xác minh.** GPIO mới được trích từ code, chưa đối chiếu mạch thật. Các mục dưới đây là danh sách bàn giao, không phải thiết kế điện đã hoàn thành.
+Nguyên mẫu của nhóm sử dụng một ESP32 tích hợp DHT11, LDR, MQ-2 và các đầu ra quạt, đèn, còi. Một node được nhận vào một nhà/phòng; các số đo thuộc cùng node.
 
-Phạm vi theo firmware đã nhận: một ESP32 với DHT11, MQ-2, LDR, LED, relay/quạt và còi. Đã trích GPIO theo code trong PINOUT.md; vẫn cần xác nhận model board, driver, nguồn và chân thực tế. Chưa có sơ đồ mạch đã kiểm chứng.
+## Sơ đồ kết nối
 
-| Tệp cần bổ sung | Nội dung |
-| --- | --- |
-| `BOM.csv` | Tên/model linh kiện, số lượng, thông số nguồn, vai trò |
-| `wiring.pdf` hoặc `wiring.png` | Sơ đồ board–sensor–driver–actuator, VCC/GND và chân tín hiệu |
-| `PINOUT.md` | GPIO, chiều input/output, mức kích hoạt, pull-up/pull-down, trạng thái boot |
-| `photos/` | Ảnh tổng thể và các điểm nối, chú thích device ID |
-| `POWER-AND-TEST.md` | Nguồn, driver bảo vệ phù hợp tải, cách đo/kiểm tra từng khối và kết quả |
+![Sơ đồ kết nối ESP32 và các cảm biến, cơ cấu chấp hành](wiring.png)
 
-Quạt/relay phải dùng mạch điều khiển và nguồn phù hợp; xác nhận điện áp của module trước khi nối GPIO. Phần mềm không chứng minh được mạch vật lý an toàn hay đấu đúng.
+Sơ đồ do nhóm cung cấp, được lấy từ bản báo cáo nộp. Nhãn trên hình ghi DHT11, hình minh họa linh kiện có chữ DHT22; firmware đang cấu hình DHT11. Chọn đúng DHTTYPE theo cảm biến thực dùng.
 
-Bàn giao kèm [firmware](../firmware/README.md), [hướng dẫn kết nối](../docs/HARDWARE-INTEGRATION.md) và video end-to-end. Giữ thông tin chân và linh kiện nhất quán giữa firmware, sơ đồ và báo cáo.
+## Mô hình sau tháo lắp
+
+![Mô hình phần cứng NODO sau tháo lắp, ảnh đã xử lý nền](photos/nodo-prototype-white.png)
+
+Ảnh do nhóm cung cấp, đã xử lý nền bằng AI để minh họa trong tài liệu. Đây là ảnh sau tháo lắp; không dùng ảnh đã xử lý thay cho video thực nghiệm hay kiểm tra đường nối chi tiết. Xem [thông tin ảnh](photos/README.md).
+
+## GPIO và nạp firmware
+
+Xem [PINOUT.md](PINOUT.md) và [hướng dẫn build/nạp](../firmware/README.md). Giữ GPIO, cực kích relay và ngưỡng tương ứng với mạch đang sử dụng. Nối GND chung và kiểm tra điện áp AO/nguồn của từng module trước nạp.
+
+Danh sách thành phần: ESP32, DHT11, module LDR, MQ-2, relay quạt/đèn, quạt, đèn, còi, breadboard, dây jumper và nguồn USB. BOM theo model/số lượng/chi phí thực mua có thể bổ sung tại BOM.csv; chưa có bảng giá xác nhận trong repo.

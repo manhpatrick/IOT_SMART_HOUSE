@@ -1,12 +1,12 @@
 # Kế hoạch test trước hôm thi — nghiệp vụ hiện tại
 
-Đọc [DEMO-RUNBOOK](DEMO-RUNBOOK.md) để tập trình bày. Bộ này thay thế các ca cũ yêu cầu chọn mode hoặc demo mobile.
+Đọc [EXAM-GUIDE](EXAM-GUIDE.md) cho luồng thi 5–7 phút và [DEMO-RUNBOOK](DEMO-RUNBOOK.md) cho lượt tập dài. Bộ này thay thế các ca cũ yêu cầu chọn mode hoặc demo mobile.
 
 ## Cách thực hiện
 
 - Chạy 14 ca D01–D14 trong runbook, sau đó các ca dưới đây trong môi trường lab.
 - Ghi expected/actual, commit/dirty, firmware, thời điểm, nguồn môi trường và bằng chứng trong [DEMO-RESULTS.csv](DEMO-RESULTS.csv).
-- Firmware hiện chưa khớp contract: ca cần board/Auto local/lease/ACK phải BLOCKED đến khi sửa và thử đạt.
+- Ngày 16/11 nhóm xác nhận đã ghép phần cứng. Đồng bộ firmware đang nạp vào repo và thử từng ca board/Auto local/lease/ACK; chỉ ghi PASS sau khi quan sát đạt, BLOCKED nếu chưa có điều kiện thử. Sketch legacy đang lưu trong repo không tự đại diện bản đã nạp.
 - Không dùng Atlas cá nhân, nhà thật của người khác hoặc xóa volume để thử lỗi.
 
 ## Độ tin cậy và dữ liệu

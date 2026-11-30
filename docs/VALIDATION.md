@@ -1,5 +1,13 @@
 # Kết quả kiểm tra sau khi sắp xếp repository
 
+## Kiểm tra bộ nộp — 30/11/2026
+
+- npm test: **56/56 PASS**, không có test fail, skip hoặc cancel; gồm năm ca gas. [Log đầy đủ](experiments/software-tests-20261130.txt).
+- npm run build: PASS. Không thay đổi mã ứng dụng hoặc firmware trong lần đóng gói báo cáo/ảnh.
+- Báo cáo nhóm cung cấp được giữ nguyên tại [report/Bao_cao_IOT.docx](report/Bao_cao_IOT.docx).
+- Hardware có sơ đồ nối dây và ảnh mô hình sau tháo lắp, đã xử lý nền; không dùng ảnh AI thay bằng chứng chạy đầu cuối.
+- Không commit .env, secrets.h, database local, node_modules hay file build/thử nghiệm. Các kết quả phần mềm không thay thế việc nạp và kiểm thử trên ESP32.
+
 ## Admin giám sát nhà ngay trong console — 14/11/2026
 
 Admin browser PASS: mở Chi tiết nhà, thấy danh sách thiết bị, không còn link /app trong console. AI browser PASS với admin truy cập /app#ai được chuyển về Tổng quan hệ thống. Gas browser PASS sau khi luồng kiểm tra web người dùng dùng operator thay admin. Thay đổi là phân tách giao diện, không bỏ quyền API đọc nhà của admin hoặc web desktop operator/viewer.
@@ -78,3 +86,18 @@ Screenshot kiểm tra local nằm ở `.artifacts/` và được Git ignore. K�
 | Điền ID ca | Commit + dirty/clean; phiên bản board | Broker/DB/container, không ghi secret | Điều kiện cần đạt | Số đo/log quan sát được | Chỉ đánh dấu sau khi thử | Đường dẫn ảnh/video/log đã che credential |
 
 Không biến mục NOT RUN thành PASS chỉ vì đã có mã nguồn hoặc cấu hình. Bộ kết quả này phục vụ phần mềm; cần bổ sung minh chứng thiết bị thật, triển khai và các phép đo để hoàn tất bài nộp.
+
+## Rà soát đề và test phần mềm — 16/11/2026
+
+- `npm.cmd test`: PASS 56/56, 0 fail, khoảng 55,8 giây; chạy trước các thay đổi tài liệu trong lượt rà soát. Phần ứng dụng không thay đổi trong lượt này.
+- Test dùng môi trường biệt lập, không phải thử sensor/actuator vật lý. Log local: `.artifacts/exam-review-tests.log`, không commit.
+- Người dùng xác nhận đã ghép phần cứng; chưa trực tiếp kiểm tra board hay nhận bằng chứng từng ca ở lượt này. Chưa sửa các dòng NOT_RUN trong DEMO-RESULTS.csv.
+- Bổ sung [EXAM-GUIDE](EXAM-GUIDE.md) theo đề: 10 chức năng demo tối thiểu, hai mục đích AI, Docker, kiểm thử bảo mật/phi chức năng và hồ sơ nộp.
+
+## Kiểm tra phục vụ báo cáo — 27/11/2026
+
+- `npm.cmd test`: 56 ca, 54 đạt và 2 không đạt, khoảng 275,7 giây. Lỗi tại `tests/gas.test.js:36` (chưa có command gas_rule tắt còi applied khi assert) và `:48` (HTTP 409 thay vì 202 khi cập nhật config).
+- Chạy riêng `node --test tests/gas.test.js`: 3/5 đạt, tái hiện hai lỗi; chưa kết luận nguyên nhân chỉ do timing. Không thay kết quả lịch sử ngày 16/11.
+- `npm.cmd run ai:demo`: thành công trên synthetic fixture. RNN precision 0,778, recall 1, F1 0,875; KDE F1 1 trên 24 mẫu fixture đơn giản. Baseline persistence có sai số dự báo thấp hơn RNN trong chuỗi trơn này.
+- Không dùng database vận hành cho hai lượt test; không thực hiện lượt đo phần cứng mới trong phiên soạn báo cáo.
+- [Báo cáo PDF](report/Bao_cao_NODO.pdf) 26 trang, gồm một trang đầu trống; [Word](report/Bao_cao_NODO.docx) chỉnh sửa được. Số liệu synthetic và kết quả test được lưu kèm trong `docs/report/`.

@@ -1,0 +1,70 @@
+
+> nodo-iot-admin@1.0.0 test
+> node --test --test-concurrency=1 tests/api.test.js tests/homes.test.js tests/migration.test.js tests/ai.test.js tests/ai-api.test.js tests/gas.test.js tests/multisensor.test.js
+
+✔ AI cold start is explicit, authenticated, and viewer cannot train (2283.7874ms)
+✔ a real worker trains and persists a marked demo model without exposing its weights (347.5469ms)
+✔ sensor AI endpoints enforce house scope even if the device/model ID is known (538.6218ms)
+✔ a failed retraining job preserves the last ready model and its report (14.0621ms)
+✔ an unusual successful login creates a private alert but does not block the account (43.1449ms)
+✔ AI analysis failure does not break successful authentication (288.9633ms)
+✔ seed history is one-time, scoped and combines with real events without rewriting them (30.3755ms)
+✔ one-day history can calibrate with six unique hour slots without waiting five days (5.393ms)
+✔ RNN BPTT gradient agrees with independent finite differences (0.6854ms)
+✔ resampling uses only closed buckets and never creates windows over gaps (1.4414ms)
+✔ RNN trains on ordered splits, serializes reproducibly and detects held-out residual spikes (208.8438ms)
+✔ login model stays cold without enough separate days and rejects the current/future event (1.4196ms)
+✔ login anomaly uses the individual history, circular time, not a fixed forbidden hour (2.82ms)
+✔ unreviewed anomalies and unrecognized logins cannot poison a normal login baseline (1.5063ms)
+✔ one old rare time or unavailable event does not normalize the entire day (0.8474ms)
+✔ MongoDB is connected, TTL index exists, and protected routes require login (1721.699ms)
+✔ admin session is persisted in MongoDB, hides password hashes, and enforces CSRF (266.7667ms)
+✔ object-based MongoDB selector injection is rejected at the API boundary (261.2279ms)
+✔ viewer only reads granted devices and cannot control, acknowledge or manage users (299.3939ms)
+✔ onboarding preserves ownership boundaries and decommission is terminal (924.5459ms)
+✔ telemetry validates ranges and identity; MongoDB unique index deduplicates packets (27.8364ms)
+✔ config waits for the correct node ACK, then manual actuator command applies (337.8427ms)
+✔ concurrent command requests yield one pending command and one conflict (317.7684ms)
+✔ unsupported actuators and invalid thresholds are rejected (279.7527ms)
+✔ offline nodes reject commands and late ACK does not apply an expired command (1586.5679ms)
+✔ user disable revokes MongoDB sessions; admin cannot disable itself (516.2614ms)
+✔ device lock rejects ingestion and cancels the pending command (536.6237ms)
+✔ audit logs omit password material and logout revokes the session (263.6605ms)
+✔ MongoDB records and authenticated sessions survive application restart (313.7039ms)
+✔ remote voice channel preserves permissions, Manual requirement and audit attribution (568.3893ms)
+✔ gas validates raw ADC/profile, persists history and deduplicates active alerts (1820.0516ms)
+✔ gas rule drives buzzer with ACK in Manual, blocks manual off and avoids command flooding (2272.1037ms)
+✔ gas missing/old readings do not clear alarm; hysteresis clears with fresh low sample and releases owned buzzer (1466.2052ms)
+✔ gas config keeps confirmed values until ACK, validates thresholds and exports gas raw (2028.6849ms)
+✔ Auto gas alarm does not change mode and rejects an applied ACK with wrong buzzer state (961.1612ms)
+✔ legacy nodes move into a home and room without changing device IDs (2784.4708ms)
+✔ cross-home reads, commands, history, rooms and invitations are forbidden (54.6529ms)
+✔ viewer cannot create houses, edit rooms, rename devices, invite or read audit (34.5664ms)
+✔ operator creates, renames and deletes own rooms, but cannot delete occupied rooms (59.829ms)
+✔ claim needs a private single-use code and a room in the target home (71.5287ms)
+✔ invitation is email-bound, single-use, scoped, revocable and expires (110.3081ms)
+✔ member removal immediately revokes data access even when legacy viewer_ids still exists (21.8291ms)
+✔ admin audit can filter by home and does not mix in other homes (5.4706ms)
+✔ heartbeat and telemetry do not silently clear hardware faults; old data does not replace live state (39.6572ms)
+✔ heartbeat online with old measurements is marked stale; offline commands are rejected (27.0328ms)
+✔ ACK database failure leaves a durable receipt and is recoverable without falsely marking applied (33.184ms)
+✔ registration cannot create system admins or passwords truncated by bcrypt (4.4907ms)
+(node:17100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ SQLite migration preserves hashes, ownership, history and source data; rerun is idempotent (659.432ms)
+✔ one node stores all sensing groups and reported outputs in one deduplicated sample (1844.0275ms)
+✔ invalid light/gas values reject the entire sample and old DHT-only payloads remain compatible (32.9623ms)
+✔ existing climate configuration gains default light thresholds; changes wait for ACK and preserve other sensors (304.8348ms)
+✔ operator controls LED on the same node with ACK; viewer cannot control LED or thresholds (551.7414ms)
+✔ demo Auto runs fan and light hysteresis independently on a single node (6861.1964ms)
+✔ admin monitors all nodes but cannot send manual/voice commands or change mode (297.3226ms)
+✔ admin cannot bypass claim or home invitations by assigning device ownership (301.5473ms)
+✔ remote control coexists with automatic rules; hold expires and thermal alarm wins (7526.0482ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50171.3425

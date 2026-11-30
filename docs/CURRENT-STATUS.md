@@ -1,5 +1,9 @@
 # Trạng thái bàn giao và việc cần hoàn thiện
 
+**Hồ sơ cập nhật 30/11/2026:** đã thêm bản báo cáo nhóm cung cấp tại [docs/report](report/README.md), [sơ đồ nối dây và ảnh nền trắng](../hardware/README.md). Firmware được giữ nguyên theo yêu cầu nhóm, không đưa bản sửa giao thức thử nghiệm vào commit này. Code đang nạp trên board và code firmware trong repo cần được nhóm đối chiếu riêng. Bộ kiểm thử phần mềm chạy lại ngày 30/11 đạt 56/56, gồm gas 5/5; xem [log](experiments/software-tests-20261130.txt). Các mục dưới đây lưu lịch sử bàn giao ở thời điểm tương ứng.
+
+**Cập nhật 16/11/2026:** người dùng xác nhận phần cứng đã ghép với hệ thống. Chưa có biên bản/ảnh/log của từng ca trong lần rà soát này; không tự quy đổi xác nhận đó thành PASS cho toàn bộ ACK, lease, offline, ACL hoặc AI. Sketch đang lưu trong repo vẫn là bản legacy, cần đồng bộ bản đang nạp để tái lập sản phẩm. Kịch bản theo đề và checklist mới: [EXAM-GUIDE](EXAM-GUIDE.md). Bộ test phần mềm chạy lại ngày 16/11 đạt 56/56; không thay thế kiểm thử board thật. Các ghi chú ngày 14/11 dưới đây giữ trạng thái lịch sử khi chưa ghép.
+
 Cập nhật **14/11/2026**, phạm vi demo **một ESP32 vật lý**. Tài liệu này là trạng thái hiện tại; các bảng kết quả theo ngày trong VALIDATION.md giữ lại lịch sử kiểm tra.
 
 **Phạm vi giao diện mới:** chỉ web desktop cho admin/operator/viewer. Đã bỏ luồng cài app/PWA và thanh điều hướng điện thoại; worker/cache NODO cũ được gỡ để chuyển về web. Micro, điều khiển từ xa, phân quyền và xử lý mất kết nối vẫn giữ trên desktop. Nút Đăng xuất có chữ ở header, hủy session server và về trang đăng nhập. Các ca mobile/PWA trong tài liệu cũ không còn thuộc phạm vi nộp bài.

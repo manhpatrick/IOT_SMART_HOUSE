@@ -1,5 +1,7 @@
 # Kịch bản demo thi — NODO, một ESP32
 
+**Cập nhật 16/11/2026:** nhóm xác nhận đã ghép phần cứng. Dùng [EXAM-GUIDE](EXAM-GUIDE.md) cho luồng thi 5–7 phút, các bước và checklist theo đề mới đọc lại. Các ghi chú firmware chưa ghép bên dưới là ảnh chụp trạng thái repo ngày 14/11; cần đồng bộ bản đang nạp trên ESP32 vào repo, không suy ra board hiện vẫn chưa ghép. Bảng D01–D14 dưới đây dùng tập đầy đủ, không phải thời lượng bắt buộc của buổi thi.
+
 Cập nhật 14/11/2026. Bộ này thay thế các kịch bản cũ yêu cầu chọn Auto/Manual, admin mở web operator, app điện thoại hoặc nút thử dữ liệu AI.
 
 ## 1. Phạm vi và điều kiện phải chốt
@@ -117,7 +119,7 @@ Admin xem cảnh báo thiết bị toàn hệ thống, operator xem nhà mình. 
 
 Các ca T/A/S chi tiết ở TEST-PLAN.md. Ghi kết quả vào DEMO-RESULTS.csv; tất cả mặc định NOT_RUN, không mặc định PASS từ việc đã có code.
 
-Nếu chỉ có 8–10 phút: ưu tiên D01, phần bàn giao đã chuẩn bị của D03, D04, D06–D07, report D09, bằng chứng D10, D11 và D13. Kịch bản lỗi/lease 5 phút train/khóa-thu hồi để tập trước hoặc mở khi được hỏi. Không bỏ AI khỏi phần trình bày nếu dùng nó làm hướng nâng cao.
+Đề yêu cầu demo 5–7 phút: dùng lịch tập trong [EXAM-GUIDE](EXAM-GUIDE.md). Không bỏ các ca cấu hình, offline, thao tác sai quyền và khóa node vì đây là các mục tối thiểu 8.4. Thu dữ liệu/train trước; chờ lease 5 phút và thử lỗi mở rộng thực hiện trong lượt tập. Nếu có AI phải demo trực tiếp chức năng tương ứng; không chỉ liệt kê tên mô hình.
 
 ## 8. Bằng chứng và phương án dự phòng
 

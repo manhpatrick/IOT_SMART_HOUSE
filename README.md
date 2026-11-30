@@ -1,5 +1,13 @@
 # Hệ thống IoT thông minh — NODO Admin
 
+## Hồ sơ nộp đồ án
+
+- [Báo cáo Word](docs/report/Bao_cao_IOT.docx).
+- [Sơ đồ nối dây và ảnh mô hình](hardware/README.md).
+- [Hướng dẫn demo](docs/EXAM-GUIDE.md).
+
+![Mô hình NODO sau tháo lắp, ảnh đã xử lý nền](hardware/photos/nodo-prototype-white.png)
+
 Quản lý nhiều nhà → nhiều phòng → nhiều node. **Admin** giám sát hệ thống, quản lý tài khoản/vòng đời thiết bị. **Operator là chủ nhà**, tự quản lý phòng, nhận thiết bị, chỉnh ngưỡng và mời viewer. **Viewer** chỉ xem các nhà đã tham gia. Hai profile ESP32: **môi trường (DHT11/DHT22, quạt/còi)** và **ánh sáng (LDR, LED)**.
 
 Giao diện web desktop: admin tại `/`, operator/viewer tại **`/app`**. Nút Đăng xuất ở header hủy phiên server và về trang login. Nhóm đã bỏ giao diện mobile/cài app PWA; micro và điều khiển từ xa vẫn dùng trên web. Hướng dẫn [nhà/phòng, phân quyền và nhận thiết bị](docs/HOMES-AND-MOBILE.md); bảng [xử lý lỗi/mất kết nối/dữ liệu cũ](docs/FAILURE-HANDLING.md). **Trạng thái bàn giao và việc còn thiếu:** [CURRENT-STATUS.md](docs/CURRENT-STATUS.md).
@@ -15,11 +23,11 @@ flowchart LR
   ESP[ESP32 thật: firmware + cảm biến + đầu ra] <-->|MQTT| Broker[MQTT broker bên ngoài]
   Broker <-->|MQTT| App[Express + AI worker]
   App <--> DB[(MongoDB)]
-  Browser[Web admin / PWA operator và viewer] <-->|HTTPS / WebSocket| Proxy[Caddy]
+  Browser[Web desktop admin, operator và viewer] <-->|HTTPS / WebSocket| Proxy[Caddy]
   Proxy <--> App
 ```
 
-Bản Docker HTTPS chứa App/Caddy và dùng Atlas/broker bên ngoài. Bản Docker local demo chứa App/MongoDB, truy cập HTTP trực tiếp, dùng simulator thay phần cứng. Đây là kiến trúc phần mềm; firmware/mạch thật còn cần bàn giao.
+Bản Docker HTTPS chứa App/Caddy và dùng Atlas/broker bên ngoài. Bản Docker local chứa App/MongoDB; chạy docker:mqtt để kết nối broker lab thay simulator. Nhóm xác nhận đã demo phần cứng; sơ đồ và ảnh được lưu tại hardware/. Firmware trong repo giữ nguyên theo yêu cầu nhóm, xem firmware/README.md để biết trạng thái phiên bản.
 
 ## Chạy
 
@@ -97,7 +105,7 @@ iot-admin/
 │   ├── check-connection.js      Kiểm tra DB, không in mật khẩu
 │   └── migrate-sqlite.js        Migration từ SQLite cũ, đọc nguồn read-only
 ├── deployment/                  Dockerfile, Compose local/HTTPS, mẫu broker
-├── hardware/                    Checklist BOM/wiring; CHƯA có sơ đồ thật
+├── hardware/                    Sơ đồ nối dây, ảnh mô hình và GPIO
 ├── tests/                       API, AI, migration, browser desktop/mobile
 ├── docs/                        Hướng dẫn, đối chiếu yêu cầu, kết quả AI
 ├── .vscode/                     Task chạy dự án
@@ -154,7 +162,9 @@ Bàn giao cho hai bạn phần cứng: [hướng dẫn kết nối, broker và f
 
 ## Kiểm thử
 
-Kịch bản thi một ESP32: [DEMO-RUNBOOK](docs/DEMO-RUNBOOK.md), luồng 15–20 phút theo nghiệp vụ hiện tại; [TEST-PLAN](docs/TEST-PLAN.md) và [bảng ghi kết quả 50 ca](docs/DEMO-RESULTS.csv). Không chọn Auto/Manual, không demo app mobile; phân biệt phần cứng thật và mô phỏng.
+Kịch bản thi một ESP32: [EXAM-GUIDE](docs/EXAM-GUIDE.md) có luồng 5–7 phút, các bước và checklist theo đề; [DEMO-RUNBOOK](docs/DEMO-RUNBOOK.md) dùng tập đầy đủ 15–20 phút; [TEST-PLAN](docs/TEST-PLAN.md) và [bảng ghi kết quả 50 ca](docs/DEMO-RESULTS.csv). Không chọn Auto/Manual, không demo app mobile; phân biệt phần cứng thật và mô phỏng.
+
+Báo cáo dự án định dạng lại ngày 28/11/2026: [Word theo 6 chương](docs/report/Bao_cao_NODO_theo_chuong.docx), [PDF 26 trang](docs/report/Bao_cao_NODO_theo_chuong.pdf), đề mục ba cấp và mục lục Word có thể cập nhật. Trang đầu chừa để nhóm thêm bìa/giới thiệu; bản ngày 27/11 vẫn được giữ nguyên. Kết quả kiểm thử mới được ghi riêng: 54/56 đạt, hai ca gas chưa đạt; kết quả AI trong báo cáo là thực nghiệm synthetic, không phải độ chính xác đã đo trên ESP32.
 
 ```powershell
 npm.cmd test

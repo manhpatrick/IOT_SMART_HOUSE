@@ -87,7 +87,7 @@ BE publish không retained:
 }
 ```
 
-Các actuator: climate = `fan`, `buzzer`, `light`; lighting = `light`. Điều khiển trực tiếp chỉ khi cấu hình `MANUAL`. Dùng lệnh đặt trạng thái cụ thể `true/false` để dễ idempotent, không dùng lệnh toggle. Khi gas còn cảnh báo không cho tắt còi thủ công.
+Các actuator: climate = `fan`, `buzzer`, `light`; lighting = `light`. Điều khiển trực tiếp cùng hoạt động với rule tự động, không yêu cầu chọn `MANUAL`. Dùng lệnh đặt trạng thái cụ thể `true/false` để dễ idempotent, không dùng lệnh toggle. Lệnh tay có lease theo [HYBRID-CONTROL](HYBRID-CONTROL.md); khi gas còn cảnh báo không cho tắt còi thủ công.
 
 ## Cấu hình
 
@@ -106,7 +106,7 @@ Lighting payload: `{ "mode": "AUTO", "lightOn": 30, "lightOff": 45 }`.
 
 - Climate AUTO: nhiệt độ ≥ fanOn thì bật quạt; ≤ fanOff thì tắt; giữa hai ngưỡng giữ trạng thái. Đèn bật khi lightPercent ≤ lightOn, tắt khi ≥ lightOff. Phối hợp còi nhiệt/gas theo GAS-ALARM; gas ưu tiên cả Manual/Auto.
 - Lighting AUTO: sáng ≤ lightOn thì bật LED; ≥ lightOff thì tắt; giữa hai ngưỡng giữ trạng thái.
-- MANUAL: giữ trạng thái đầu ra đã được yêu cầu qua lệnh.
+- `mode` trong các ví dụ là trường tương thích dữ liệu cũ; với automaticEnabled=true không được dùng MANUAL để ngừng rule/bảo vệ. Giữ đầu ra theo lease của lệnh tay rồi quay về tự động như HYBRID-CONTROL.
 - Lưu cấu hình vào NVS nếu cần giữ qua lần reset; vẫn chạy Auto khi mất server.
 
 ## ACK
@@ -128,10 +128,10 @@ Firmware cần kiểm tra expiresAt và deviceId, bỏ lệnh hết hạn, ghi n
 
 ## Kiểm thử ghép phần cứng
 
-Quy trình cài broker, bàn giao credential và ghép từng bước: [HARDWARE-INTEGRATION.md](HARDWARE-INTEGRATION.md). Danh sách 40 ca có thao tác/expected/minh chứng: [TEST-PLAN.md](TEST-PLAN.md). Tạo gói mẫu có timestamp hiện tại bằng `node backend/scripts/mqtt-sample.js hw-climate-01 climate`; không copy nguyên timestamp minh họa cũ khi thử.
+Quy trình cài broker, bàn giao credential và ghép từng bước: [HARDWARE-INTEGRATION.md](HARDWARE-INTEGRATION.md). Các ca có thao tác/expected/minh chứng: [TEST-PLAN.md](TEST-PLAN.md), luồng thi mới tại [EXAM-GUIDE](EXAM-GUIDE.md). Tạo gói mẫu có timestamp hiện tại bằng `node backend/scripts/mqtt-sample.js hw-climate-01 climate`; không copy nguyên timestamp minh họa cũ khi thử.
 
 1. Đọc dữ liệu thật → publish → BE lưu → web cập nhật.
-2. Đổi ngưỡng/Auto/Manual → ACK → DB và UI cập nhật.
+2. Đổi ngưỡng → ACK → DB và UI cập nhật; kiểm tra lệnh tay cùng rule tự động theo lease, không chọn mode loại trừ.
 3. Bật/tắt đầu ra → ACK → xác nhận chân đầu ra bằng mô hình thực tế.
 4. Tắt Wi-Fi → offline/cảnh báo; khôi phục → tự reconnect và đăng ký lại topic.
 5. Publish topic của node khác → broker từ chối; không chỉ kiểm tra BE bỏ bản tin.
