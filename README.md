@@ -6,8 +6,11 @@
 - [Sơ đồ nối dây và ảnh mô hình](firmware/image/README.md).
 - [Hướng dẫn demo](docs/EXAM-GUIDE.md).
 
-Quản lý nhiều nhà → nhiều phòng → nhiều node. **Admin** giám sát hệ thống, quản lý tài khoản/vòng đời thiết bị. **Operator là chủ nhà**, tự quản lý phòng, nhận thiết bị, chỉnh ngưỡng và mời viewer. **Viewer** chỉ xem các nhà đã tham gia. Hai profile ESP32: **môi trường (DHT11/DHT22, quạt/còi)** và **ánh sáng (LDR, LED)**.
+NODO là hệ thống nhà thông minh ứng dụng IoT để giám sát môi trường, điều khiển thiết bị từ xa và cảnh báo khi phát hiện bất thường. Nguyên mẫu sử dụng một ESP32 tích hợp cảm biến nhiệt độ, độ ẩm DHT11, ánh sáng LDR và khí gas MQ-2, kết hợp với đèn, quạt và còi. Dữ liệu được truyền qua MQTT tới backend, lưu trữ trong MongoDB và cập nhật trên giao diện web theo thời gian thực.
 
+Hệ thống tổ chức theo cấu trúc nhà → phòng → thiết bị, hỗ trợ quản lý nhiều không gian với ba vai trò: Admin quản lý tài khoản và vòng đời thiết bị, giám sát toàn hệ thống; Operator quản lý nhà, phòng, nhận thiết bị, cấu hình ngưỡng và điều khiển từ xa; Viewer theo dõi dữ liệu trong các nhà được chia sẻ quyền xem.
+
+Bên cạnh các quy tắc tự động và điều khiển bằng giọng nói, NODO tích hợp RNN để phát hiện bất thường nhiệt độ, độ ẩm và KDE để nhận diện giờ đăng nhập khác với thói quen tài khoản. Phần mềm được triển khai bằng Docker, giúp thống nhất môi trường cài đặt và vận hành.
 Giao diện web desktop: admin tại `/`, operator/viewer tại **`/app`**. Nút Đăng xuất ở header hủy phiên server và về trang login. Nhóm đã bỏ giao diện mobile/cài app PWA; micro và điều khiển từ xa vẫn dùng trên web. Hướng dẫn [nhà/phòng, phân quyền và nhận thiết bị](docs/HOMES-AND-MOBILE.md); bảng [xử lý lỗi/mất kết nối/dữ liệu cũ](docs/FAILURE-HANDLING.md). **Trạng thái bàn giao và việc còn thiếu:** [CURRENT-STATUS.md](docs/CURRENT-STATUS.md).
 
 Operator có trang riêng **`/app#control`** cho manual và micro tiếng Việt, xem trước/xác nhận trước khi gửi lệnh. Trang thiết bị chỉ chỉnh ngưỡng/xem số đo. [Cách dùng và giới hạn voice](docs/REMOTE-CONTROL.md).
@@ -73,7 +76,7 @@ Database mới được khởi tạo tự động khi chạy lần đầu. Datab
 
 Đây là tài khoản demo. Khi dùng phần cứng/triển khai thật, đặt `DEMO_MODE=false`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` ít nhất 12 ký tự và `SESSION_SECRET` ít nhất 32 ký tự trước khi khởi tạo database mới.
 
-## Cấu trúc nộp đồ án
+## Cấu trúc nộp dự án
 
 Các thư mục được tách theo yêu cầu đề bài. `package.json`, lockfile và `.env` đặt ở gốc; vẫn chạy `npm run dev` tại gốc repo. Backend giữ cách chia controller/routes/services đã dùng trước đây.
 
