@@ -4,7 +4,7 @@
 
 - npm test: **56/56 PASS**, không có test fail, skip hoặc cancel; gồm năm ca gas. [Log đầy đủ](experiments/software-tests-20261130.txt).
 - npm run build: PASS. Không thay đổi mã ứng dụng hoặc firmware trong lần đóng gói báo cáo/ảnh.
-- Báo cáo nhóm cung cấp được giữ nguyên tại [report/Bao_cao_IOT.docx](report/Bao_cao_IOT.docx).
+- Báo cáo nhóm cung cấp được giữ nguyên tại [Bao_cao_IOT.docx ở thư mục gốc](../Bao_cao_IOT.docx).
 - Hardware có sơ đồ nối dây và ảnh mô hình sau tháo lắp, đã xử lý nền; không dùng ảnh AI thay bằng chứng chạy đầu cuối.
 - Không commit .env, secrets.h, database local, node_modules hay file build/thử nghiệm. Các kết quả phần mềm không thay thế việc nạp và kiểm thử trên ESP32.
 

@@ -22,7 +22,6 @@ deployment/**/dynamic-security.json
 ~$*
 docs/report/*
 !docs/report/README.md
-!docs/report/Bao_cao_IOT.docx
 !docs/report/assets/
 docs/report/assets/*
 !docs/report/assets/Sequence_NODO_Telemetry.png

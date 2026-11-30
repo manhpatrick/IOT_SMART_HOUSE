@@ -4,15 +4,15 @@ Nguyên mẫu của nhóm sử dụng một ESP32 tích hợp DHT11, LDR, MQ-2 v
 
 ## Sơ đồ kết nối
 
-![Sơ đồ kết nối ESP32 và các cảm biến, cơ cấu chấp hành](wiring.png)
+![Sơ đồ kết nối ESP32 và các cảm biến, cơ cấu chấp hành](../firmware/image/wiring.png)
 
 Sơ đồ do nhóm cung cấp, được lấy từ bản báo cáo nộp. Nhãn trên hình ghi DHT11, hình minh họa linh kiện có chữ DHT22; firmware đang cấu hình DHT11. Chọn đúng DHTTYPE theo cảm biến thực dùng.
 
 ## Mô hình sau tháo lắp
 
-![Mô hình phần cứng NODO sau tháo lắp, ảnh đã xử lý nền](photos/nodo-prototype-white.png)
+![Mô hình phần cứng NODO sau tháo lắp, ảnh đã xử lý nền](../firmware/image/nodo-prototype-white.png)
 
-Ảnh do nhóm cung cấp, đã xử lý nền bằng AI để minh họa trong tài liệu. Đây là ảnh sau tháo lắp; không dùng ảnh đã xử lý thay cho video thực nghiệm hay kiểm tra đường nối chi tiết. Xem [thông tin ảnh](photos/README.md).
+Ảnh do nhóm cung cấp, đã xử lý nền bằng AI để minh họa trong tài liệu. Đây là ảnh sau tháo lắp; không dùng ảnh đã xử lý thay cho video thực nghiệm hay kiểm tra đường nối chi tiết. Xem [thông tin ảnh](../firmware/image/README.md).
 
 ## GPIO và nạp firmware
 

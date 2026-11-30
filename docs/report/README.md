@@ -1,6 +1,6 @@
 # Báo cáo đồ án NODO
 
-- [Báo cáo Word do nhóm chốt](Bao_cao_IOT.docx).
+- [Báo cáo Word do nhóm chốt — file tại thư mục gốc](../../Bao_cao_IOT.docx).
 - [Sơ đồ và ảnh mô hình phần cứng](../../hardware/README.md).
 - [Hướng dẫn chạy demo](../EXAM-GUIDE.md).
 - [Kết quả kiểm tra phần mềm](../VALIDATION.md).

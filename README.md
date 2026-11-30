@@ -2,11 +2,11 @@
 
 ## Hồ sơ nộp đồ án
 
-- [Báo cáo Word](docs/report/Bao_cao_IOT.docx).
-- [Sơ đồ nối dây và ảnh mô hình](hardware/README.md).
+- File báo cáo: **Bao_cao_IOT.docx**, đặt ngay tại thư mục gốc repository.
+- [Sơ đồ nối dây và ảnh mô hình](firmware/image/README.md).
 - [Hướng dẫn demo](docs/EXAM-GUIDE.md).
 
-![Mô hình NODO sau tháo lắp, ảnh đã xử lý nền](hardware/photos/nodo-prototype-white.png)
+![Mô hình NODO sau tháo lắp, ảnh đã xử lý nền](firmware/image/nodo-prototype-white.png)
 
 Quản lý nhiều nhà → nhiều phòng → nhiều node. **Admin** giám sát hệ thống, quản lý tài khoản/vòng đời thiết bị. **Operator là chủ nhà**, tự quản lý phòng, nhận thiết bị, chỉnh ngưỡng và mời viewer. **Viewer** chỉ xem các nhà đã tham gia. Hai profile ESP32: **môi trường (DHT11/DHT22, quạt/còi)** và **ánh sáng (LDR, LED)**.
 
@@ -164,7 +164,7 @@ Bàn giao cho hai bạn phần cứng: [hướng dẫn kết nối, broker và f
 
 Kịch bản thi một ESP32: [EXAM-GUIDE](docs/EXAM-GUIDE.md) có luồng 5–7 phút, các bước và checklist theo đề; [DEMO-RUNBOOK](docs/DEMO-RUNBOOK.md) dùng tập đầy đủ 15–20 phút; [TEST-PLAN](docs/TEST-PLAN.md) và [bảng ghi kết quả 50 ca](docs/DEMO-RESULTS.csv). Không chọn Auto/Manual, không demo app mobile; phân biệt phần cứng thật và mô phỏng.
 
-Báo cáo dự án định dạng lại ngày 28/11/2026: [Word theo 6 chương](docs/report/Bao_cao_NODO_theo_chuong.docx), [PDF 26 trang](docs/report/Bao_cao_NODO_theo_chuong.pdf), đề mục ba cấp và mục lục Word có thể cập nhật. Trang đầu chừa để nhóm thêm bìa/giới thiệu; bản ngày 27/11 vẫn được giữ nguyên. Kết quả kiểm thử mới được ghi riêng: 54/56 đạt, hai ca gas chưa đạt; kết quả AI trong báo cáo là thực nghiệm synthetic, không phải độ chính xác đã đo trên ESP32.
+Báo cáo nhóm chốt nằm ở file **Bao_cao_IOT.docx** tại thư mục gốc. Tài liệu và sơ đồ bổ sung ở docs/report/; sơ đồ nối dây và ảnh mô hình ở firmware/image/. Bộ kiểm thử chạy lại ngày 30/11/2026 đạt 56/56; [log kiểm thử](docs/experiments/software-tests-20261130.txt). Kết quả AI được đánh giá bằng dữ liệu mô phỏng, không phải độ chính xác đã đo trên ESP32.
 
 ```powershell
 npm.cmd test

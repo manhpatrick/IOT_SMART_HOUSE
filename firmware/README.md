@@ -1,5 +1,15 @@
 # Firmware ESP32 — phần cần nhóm phần cứng bàn giao
 
+## Sơ đồ nối dây và mô hình
+
+![Sơ đồ nối dây](image/wiring.png)
+
+![Mô hình sau tháo lắp, ảnh đã xử lý nền](image/nodo-prototype-white.png)
+
+Hai ảnh được lưu tại [image/](image/README.md). Mã nguồn firmware giữ nguyên.
+
+## Mã nguồn
+
 **Đã nhận firmware nền:** [esp32_sensor/esp32_sensor.ino](esp32_sensor/esp32_sensor.ino), cho một ESP32 đọc DHT11 + MQ-2 + LDR, điều khiển LED/quạt/còi. Đây là bản dùng topic/JSON cũ, **chưa ghép được backend NODO và chưa compile/nạp board trong lần rà soát này**. Xem [REVIEW.md](REVIEW.md) cho các chỗ lệch giao thức và lộ trình hoàn thiện. GPIO theo mã tại [hardware/PINOUT.md](../hardware/PINOUT.md), chưa xác nhận mạch thực.
 
 Thông tin kết nối của file nguồn được chuyển sang `esp32_sensor/secrets.h` local (Git ignore). Thành viên clone repo cần copy `secrets.example.h` thành `secrets.h` và điền thông tin của mình. File mẫu giữ giao thức legacy để đối chiếu, không phải bản cấu hình NODO hoàn chỉnh. Không commit secrets.h.

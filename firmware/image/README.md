@@ -1,4 +1,10 @@
-# Ảnh mô hình NODO
+# Sơ đồ và ảnh mô hình NODO
+
+## Sơ đồ nối dây
+
+![Sơ đồ kết nối ESP32 và các cảm biến, cơ cấu chấp hành](wiring.png)
+
+## Mô hình sau tháo lắp
 
 ![Mô hình NODO sau tháo lắp — ảnh đã xử lý nền](nodo-prototype-white.png)
 
