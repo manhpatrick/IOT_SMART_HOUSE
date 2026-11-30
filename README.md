@@ -11,7 +11,7 @@ NODO là hệ thống nhà thông minh ứng dụng IoT để giám sát môi tr
 Hệ thống tổ chức theo cấu trúc nhà → phòng → thiết bị, hỗ trợ quản lý nhiều không gian với ba vai trò: Admin quản lý tài khoản và vòng đời thiết bị, giám sát toàn hệ thống; Operator quản lý nhà, phòng, nhận thiết bị, cấu hình ngưỡng và điều khiển từ xa; Viewer theo dõi dữ liệu trong các nhà được chia sẻ quyền xem.
 
 Bên cạnh các quy tắc tự động và điều khiển bằng giọng nói, NODO tích hợp RNN để phát hiện bất thường nhiệt độ, độ ẩm và KDE để nhận diện giờ đăng nhập khác với thói quen tài khoản. Phần mềm được triển khai bằng Docker, giúp thống nhất môi trường cài đặt và vận hành.
-Giao diện web desktop: admin tại `/`, operator/viewer tại **`/app`**. Nút Đăng xuất ở header hủy phiên server và về trang login. Nhóm đã bỏ giao diện mobile/cài app PWA; micro và điều khiển từ xa vẫn dùng trên web. Hướng dẫn [nhà/phòng, phân quyền và nhận thiết bị](docs/HOMES-AND-MOBILE.md); bảng [xử lý lỗi/mất kết nối/dữ liệu cũ](docs/FAILURE-HANDLING.md). **Trạng thái bàn giao và việc còn thiếu:** [CURRENT-STATUS.md](docs/CURRENT-STATUS.md).
+Giao diện web desktop: admin tại `/`, operator/viewer tại **`/app`**. Nút Đăng xuất ở header hủy phiên server và về trang login.
 
 Operator có trang riêng **`/app#control`** cho manual và micro tiếng Việt, xem trước/xác nhận trước khi gửi lệnh. Trang thiết bị chỉ chỉnh ngưỡng/xem số đo. [Cách dùng và giới hạn voice](docs/REMOTE-CONTROL.md).
 
