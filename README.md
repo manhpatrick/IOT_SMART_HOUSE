@@ -1,12 +1,10 @@
 # Hệ thống IoT thông minh — NODO Admin
 
-## Hồ sơ nộp đồ án
+## Hồ sơ nộp
 
-- File báo cáo: **Bao_cao_IOT.docx**, đặt ngay tại thư mục gốc repository.
+- File báo cáo: **Bao_cao_IOT.docx**
 - [Sơ đồ nối dây và ảnh mô hình](firmware/image/README.md).
 - [Hướng dẫn demo](docs/EXAM-GUIDE.md).
-
-![Mô hình NODO sau tháo lắp, ảnh đã xử lý nền](firmware/image/nodo-prototype-white.png)
 
 Quản lý nhiều nhà → nhiều phòng → nhiều node. **Admin** giám sát hệ thống, quản lý tài khoản/vòng đời thiết bị. **Operator là chủ nhà**, tự quản lý phòng, nhận thiết bị, chỉnh ngưỡng và mời viewer. **Viewer** chỉ xem các nhà đã tham gia. Hai profile ESP32: **môi trường (DHT11/DHT22, quạt/còi)** và **ánh sáng (LDR, LED)**.
 
