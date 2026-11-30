@@ -116,8 +116,6 @@ iot-admin/
 
 Luồng BE: **Route → Middleware → Controller → Service/Model → MongoDB**. Express phục vụ `frontend/public/`; đường dẫn trên trình duyệt vẫn là `/`, `/app`, `/assets/...`. Không có server frontend thứ hai. Việc đổi thư mục không đổi database, ID hay API.
 
-Startup bổ sung nhà/phòng cho node cũ theo owner/location, giữ dữ liệu cũ; viewer chuyển sang phạm vi toàn nhà. Xem migration trong HOMES-AND-MOBILE trước khi dùng dữ liệu thật. Xem [bảng đối chiếu yêu cầu và phần còn thiếu](docs/REQUIREMENTS-STATUS.md).
-
 ## Docker
 
 Cấu hình và quy trình xác minh: [deployment/README.md](deployment/README.md). Chạy demo phần mềm bằng MongoDB trong container riêng, không cần sửa `.env` Atlas:
