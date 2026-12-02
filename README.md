@@ -13,6 +13,8 @@ Hệ thống tổ chức theo cấu trúc nhà → phòng → thiết bị, hỗ
 Bên cạnh các quy tắc tự động và điều khiển bằng giọng nói, NODO tích hợp RNN để phát hiện bất thường nhiệt độ, độ ẩm và KDE để nhận diện giờ đăng nhập khác với thói quen tài khoản. Phần mềm được triển khai bằng Docker, giúp thống nhất môi trường cài đặt và vận hành.
 Giao diện web desktop: admin tại `/`, operator/viewer tại **`/app`**. Nút Đăng xuất ở header hủy phiên server và về trang login.
 
+Firmware bàn giao tích hợp DHT11/LDR/MQ-2, telemetry/status/ACK và lưu ngưỡng NVS. Xem [firmware](firmware/README.md) và [đặc điểm điều khiển](firmware/REVIEW.md).
+
 Operator có trang riêng **`/app#control`** cho manual và micro tiếng Việt, xem trước/xác nhận trước khi gửi lệnh. Trang thiết bị chỉ chỉnh ngưỡng/xem số đo. [Cách dùng và giới hạn voice](docs/REMOTE-CONTROL.md).
 
 **Express 5 + MongoDB/Mongoose + HTML/JavaScript + Tailwind 4 + MQTT + WebSocket.** User, thiết bị, telemetry, lệnh, cảnh báo, audit và session đều lưu trong MongoDB. Khi `DEMO_MODE=true`, hai node được giả lập, dữ liệu vẫn lưu vào MongoDB thật.
@@ -28,7 +30,7 @@ flowchart LR
   Proxy <--> App
 ```
 
-Bản Docker HTTPS chứa App/Caddy và dùng Atlas/broker bên ngoài. Bản Docker local chứa App/MongoDB; chạy docker:mqtt để kết nối broker lab thay simulator. Nhóm xác nhận đã demo phần cứng; sơ đồ và ảnh được lưu tại hardware/. Firmware trong repo giữ nguyên theo yêu cầu nhóm, xem firmware/README.md để biết trạng thái phiên bản.
+Bản Docker HTTPS chứa App/Caddy và dùng Atlas/broker bên ngoài. Bản Docker local chứa App/MongoDB; chạy docker:mqtt để kết nối broker lab thay simulator. Nhóm đã ghép và demo phần cứng; sơ đồ và ảnh ở firmware/image/. Firmware bàn giao ngày 02/12/2026 đã được cập nhật, xem firmware/README.md để cấu hình và nạp.
 
 ## Chạy
 
@@ -37,7 +39,7 @@ Yêu cầu Node.js 24+ và MongoDB Atlas. Đọc [hướng dẫn Atlas](docs/MON
 Lần đầu lấy mã nguồn và cài thư viện trong PowerShell:
 
 ```powershell
-git clone https://github.com/manhpatrick/H-th-ng-IOT-th-ng-minh.git iot-admin
+git clone https://github.com/manhpatrick/IOT_SMART_HOUSE.git iot-admin
 cd iot-admin
 npm.cmd install
 Copy-Item .env.example .env
@@ -83,7 +85,7 @@ Các thư mục được tách theo yêu cầu đề bài. `package.json`, lockf
 ```text
 iot-admin/
 ├── README.md                    Tổng quan, cách chạy và trạng thái bàn giao
-├── firmware/                    Firmware ESP32 nền + review; chưa khớp BE
+├── firmware/                    Firmware ESP32 bàn giao và hướng dẫn nạp
 ├── backend/
 │   ├── config/env.js            Đọc cấu hình môi trường
 │   ├── src/server.js            Entry point
@@ -98,7 +100,7 @@ iot-admin/
 │   └── scripts/                 In gói MQTT mẫu, thực nghiệm AI synthetic
 ├── frontend/
 │   ├── styles.css               Nguồn Tailwind
-│   └── public/                  HTML, assets, manifest, service worker
+│   └── public/                  HTML, CSS/JavaScript và dọn cache cũ
 ├── database/
 │   ├── models/                  Schema Mongoose và index
 │   ├── mongodb.js               Kết nối và khởi tạo collection/index
@@ -106,8 +108,8 @@ iot-admin/
 │   ├── check-connection.js      Kiểm tra DB, không in mật khẩu
 │   └── migrate-sqlite.js        Migration từ SQLite cũ, đọc nguồn read-only
 ├── deployment/                  Dockerfile, Compose local/HTTPS, mẫu broker
-├── hardware/                    Sơ đồ nối dây, ảnh mô hình và GPIO
-├── tests/                       API, AI, migration, browser desktop/mobile
+├── hardware/                    GPIO và thông tin phần cứng
+├── tests/                       API, AI, migration, browser desktop
 ├── docs/                        Hướng dẫn, đối chiếu yêu cầu, kết quả AI
 ├── .vscode/                     Task chạy dự án
 ├── .env                         URI/secret local, được Git bỏ qua

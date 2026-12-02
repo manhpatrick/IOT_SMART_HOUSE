@@ -1,6 +1,6 @@
 # Kịch bản demo thi — NODO, một ESP32
 
-**Cập nhật 16/11/2026:** nhóm xác nhận đã ghép phần cứng. Dùng [EXAM-GUIDE](EXAM-GUIDE.md) cho luồng thi 5–7 phút, các bước và checklist theo đề mới đọc lại. Các ghi chú firmware chưa ghép bên dưới là ảnh chụp trạng thái repo ngày 14/11; cần đồng bộ bản đang nạp trên ESP32 vào repo, không suy ra board hiện vẫn chưa ghép. Bảng D01–D14 dưới đây dùng tập đầy đủ, không phải thời lượng bắt buộc của buổi thi.
+**Cập nhật 02/12/2026:** phần cứng đã ghép và demo; firmware bàn giao nằm trong repository. Dùng [EXAM-GUIDE](EXAM-GUIDE.md) cho luồng ngắn; bảng dưới đây là lượt tập đầy đủ.
 
 Cập nhật 14/11/2026. Bộ này thay thế các kịch bản cũ yêu cầu chọn Auto/Manual, admin mở web operator, app điện thoại hoặc nút thử dữ liệu AI.
 
@@ -9,10 +9,10 @@ Cập nhật 14/11/2026. Bộ này thay thế các kịch bản cũ yêu cầu c
 - Web desktop: admin quản trị/bàn giao/giám sát; operator quản lý nhà và điều khiển; viewer chỉ xem nhà được mời.
 - Một ESP32 climate có DHT nhiệt độ/độ ẩm, LDR ánh sáng và MQ-2 gas; đầu ra quạt/đèn/còi. Cả node thuộc một phòng, không gán từng cảm biến vào phòng khác nhau.
 - Bàn giao bằng mã claim. Admin không gán trực tiếp owner/viewer/nhà; viewer tham gia bằng lời mời của operator.
-- Điều khiển tay và tự động cùng hoạt động. Lệnh tay đã ACK giữ tối đa 5 phút; cảnh báo nhiệt/gas ưu tiên. Không demo việc chọn mode.
+- Điều khiển tay và tự động cùng có trên web. Firmware bàn giao khóa đầu ra manual tới khi có lệnh khác/lưu AUTO; simulator dùng lease 5 phút. Nhiệt/gas ưu tiên.
 - Admin xem nhà và nhật ký theo chủ nhà ngay trong console, không có trang AI hoặc giao diện vận hành của operator.
 - AI gồm Elman RNN cảm biến và KDE giờ đăng nhập. Login được seed 32 sự kiện/8 ngày mỗi operator/viewer, sau đó học cùng login thật; lịch sử hiển thị chỉ các login quan sát được. Không gọi seed là lịch sử người dùng thật.
-- Firmware trong repo vẫn legacy: cần đúng MQTT-CONTRACT và HYBRID-CONTROL, compile/flash và kiểm chứng board trước. Ca nào chưa đủ firmware/phần cứng phải ghi BLOCKED; MQTTX không thay bằng chứng actuator/cảm biến thật.
+- Firmware đã được đồng bộ từ bản nhóm gửi. Xem [hành vi thực tế](../firmware/REVIEW.md); khi demo manual trở về tự động, lưu lại cấu hình AUTO.
 
 ## 2. Checklist chuẩn bị trước hôm thi
 
@@ -117,7 +117,7 @@ Admin xem cảnh báo thiết bị toàn hệ thống, operator xem nhà mình. 
 
 ## 7. Ca cần test trước thi
 
-Các ca T/A/S chi tiết ở TEST-PLAN.md. Ghi kết quả vào DEMO-RESULTS.csv; tất cả mặc định NOT_RUN, không mặc định PASS từ việc đã có code.
+Các ca T/A/S chi tiết tại TEST-PLAN.md; mẫu ghi kết quả chạy lại là DEMO-RESULTS-TEMPLATE.csv.
 
 Đề yêu cầu demo 5–7 phút: dùng lịch tập trong [EXAM-GUIDE](EXAM-GUIDE.md). Không bỏ các ca cấu hình, offline, thao tác sai quyền và khóa node vì đây là các mục tối thiểu 8.4. Thu dữ liệu/train trước; chờ lease 5 phút và thử lỗi mở rộng thực hiện trong lượt tập. Nếu có AI phải demo trực tiếp chức năng tương ứng; không chỉ liệt kê tên mô hình.
 
@@ -127,7 +127,7 @@ Các ca T/A/S chi tiết ở TEST-PLAN.md. Ghi kết quả vào DEMO-RESULTS.csv
 - Mỗi ca ghi commit/dirty, firmware, ngày giờ, môi trường hardware/MQTTX/simulator/synthetic, actual, trạng thái và ảnh/video/log.
 - Đo ít nhất 20 lần command → ACK/output; báo min/median/p95/max. Đo offline/reconnect và chạy ổn định 30–60 phút theo số liệu thực.
 - Không xóa DB/khởi tạo lại credential để chữa lỗi ngay trên sân khấu. Decommission chỉ thử cuối cùng trên node lab không còn cần dùng.
-- Nếu firmware chưa ghép: MQTTX thử nhận telemetry/command/ACK được, nhưng đầu ra vật lý và Auto local phải BLOCKED. Không đổi sang simulator rồi trình bày như ESP32 thật.
+- MQTTX dùng kiểm tra giao thức; khi minh họa đầu ra vật lý dùng ESP32 và mô hình nhóm đã ghép.
 - Video dự phòng ghi nguồn/ngày thử rõ ràng, không thay cho minh chứng vật lý bắt buộc.
 
 Tham chiếu: [MQTT-CONTRACT](MQTT-CONTRACT.md), [HYBRID-CONTROL](HYBRID-CONTROL.md), [ONE-NODE-MULTISENSOR](ONE-NODE-MULTISENSOR.md), [AI-GUIDE](AI-GUIDE.md), [CURRENT-STATUS](CURRENT-STATUS.md).

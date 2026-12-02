@@ -83,9 +83,9 @@ Test hiện có: finite-difference gradient cho BPTT, chronological split, causa
 
 ## Docker và firmware
 
-Docker đóng gói chương trình **chạy trên máy chủ**. Trong bản này AI là worker Node nằm trong image app; không cần container Python hoặc GPU riêng. Compose HTTPS có app/proxy + Atlas bên ngoài; Compose local có app/MongoDB demo riêng. Broker vẫn cấu hình ngoài theo HARDWARE-INTEGRATION. Xem [cách chạy và bằng chứng còn thiếu](../deployment/README.md).
+Docker đóng gói chương trình **chạy trên máy chủ**. Trong bản này AI là worker Node nằm trong image app; không cần container Python hoặc GPU riêng. Compose HTTPS có app/proxy + Atlas bên ngoài; Compose local có app/MongoDB demo riêng. Broker vẫn cấu hình ngoài theo HARDWARE-INTEGRATION. Xem [cách chạy Docker](../deployment/README.md).
 
-Firmware là mã nạp vào ESP32 và chạy trên vi điều khiển. Không cần code firmware để build/chạy image Express hiện tại. Nhóm vẫn cần nộp firmware/wiring/thông tin board để tái hiện đồ án. Nếu sau này dùng Docker làm môi trường compile firmware thì đó là container build riêng, không phải container chạy board vật lý.
+Firmware là mã nạp vào ESP32 và chạy trên vi điều khiển. Không cần code firmware để build/chạy image Express. [Firmware bàn giao](../firmware/README.md) và [sơ đồ/ảnh mô hình](../firmware/image/README.md) đã có trong repo. Nếu dùng Docker làm môi trường compile firmware thì đó là container build riêng, không phải container chạy board vật lý.
 
 Khi broker ở máy host mà BE chạy Docker: 127.0.0.1 trong container không trỏ về host. Có thể cấu hình MQTT_URL=mqtt://host.docker.internal:1883 trong lab; Compose đã thêm host-gateway mapping. Khi broker ở service khác, dùng tên service/port phù hợp; khi public dùng MQTT/TLS với host/chứng chỉ hợp lệ. Không thay secret trong `.env` bằng thông tin minh họa.
 

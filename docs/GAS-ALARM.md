@@ -39,7 +39,7 @@ Admin Thiết bị/Chi tiết và Home điện thoại có panel gas, ADC, ngư�
 
 ## Phần firmware còn cần làm
 
-Firmware đã nhập vẫn dùng topic/JSON legacy, chưa nhận envelope/ACK mới, nên chưa cắm board là kêu theo lệnh server. Nhóm phải sửa transport, heartbeat/NTP/seq, nhận payload actuator buzzer và ACK state.buzzer sau áp dụng. Cần thực hiện **quy tắc còi gas ngay trên ESP32** để vẫn báo khi mất Wi-Fi/BE; phối hợp ngưỡng đã lưu, báo nhiệt và manual. Backend rule là lớp hỗ trợ, không thay thế xử lý local hoặc kiểm chứng mạch.
+Firmware bàn giao đọc gasRaw, xử lý hysteresis gas ngay trên ESP32 và phản hồi ACK state.buzzer cho lệnh còi. Nhiệt/gas được ưu tiên khi có yêu cầu tắt xung đột. Xem [firmware](../firmware/README.md) và [hành vi manual/reconnect](../firmware/REVIEW.md).
 
 PubSubClient hiện publish QoS 0; ghi rõ giới hạn và kiểm thử. Không đo ppm từ ADC nếu chưa hiệu chuẩn. Không kích thích gas nguy hiểm để demo; MQTTX kiểm tra giao thức bằng số giả.
 

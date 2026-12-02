@@ -1,42 +1,45 @@
-# Firmware ESP32 — phần cần nhóm phần cứng bàn giao
+# Firmware ESP32 — NODO
 
-## Sơ đồ nối dây và mô hình
+Bản firmware nhóm bàn giao ngày 02/12/2026, sử dụng cho mô hình đã ghép và demo: một ESP32 đọc DHT11, LDR, MQ-2 và điều khiển quạt, đèn, còi. Mã nguồn tại [esp32_sensor/esp32_sensor.ino](esp32_sensor/esp32_sensor.ino) được giữ nguyên từ file nhóm gửi.
+
+## Sơ đồ và mô hình
 
 ![Sơ đồ nối dây](image/wiring.png)
 
 ![Mô hình sau tháo lắp, ảnh đã xử lý nền](image/nodo-prototype-white.png)
 
-Hai ảnh được lưu tại [image/](image/README.md). Mã nguồn firmware giữ nguyên.
+Ảnh và chú thích tại [image/](image/README.md); GPIO tại [hardware/PINOUT](../hardware/PINOUT.md).
 
-## Mã nguồn
+## Cài đặt và nạp
 
-**Đã nhận firmware nền:** [esp32_sensor/esp32_sensor.ino](esp32_sensor/esp32_sensor.ino), cho một ESP32 đọc DHT11 + MQ-2 + LDR, điều khiển LED/quạt/còi. Đây là bản dùng topic/JSON cũ, **chưa ghép được backend NODO và chưa compile/nạp board trong lần rà soát này**. Xem [REVIEW.md](REVIEW.md) cho các chỗ lệch giao thức và lộ trình hoàn thiện. GPIO theo mã tại [hardware/PINOUT.md](../hardware/PINOUT.md), chưa xác nhận mạch thực.
+1. Mở esp32_sensor/esp32_sensor.ino bằng Arduino IDE, chọn board ESP32 phù hợp, ví dụ ESP32 Dev Module.
+2. Cấu hình đã compile thành công: Espressif Arduino core 2.0.17 (PlatformIO espressif32 6.9.0), PubSubClient 2.8, ArduinoJson 6.21.5, DHT sensor library 1.4.6, Adafruit Unified Sensor 1.1.15. WiFi, Preferences và time đi kèm core ESP32.
+3. Copy secrets.example.h thành secrets.h. Điền Wi-Fi, IP LAN broker, port, DEVICE_ID và DEVICE_TOKEN được admin cấp. Khi đổi NODO_DEVICE_ID, cả năm topic trong file mẫu đổi theo.
+4. Nạp board, mở Serial Monitor 115200 baud. Dừng MQTTX dùng cùng clientId để tránh hai client ngắt kết nối lẫn nhau.
 
-Thông tin kết nối của file nguồn được chuyển sang `esp32_sensor/secrets.h` local (Git ignore). Thành viên clone repo cần copy `secrets.example.h` thành `secrets.h` và điền thông tin của mình. File mẫu giữ giao thức legacy để đối chiếu, không phải bản cấu hình NODO hoàn chỉnh. Không commit secrets.h.
+```text
+smartroom/{DEVICE_ID}/telemetry
+smartroom/{DEVICE_ID}/status
+smartroom/{DEVICE_ID}/command
+smartroom/{DEVICE_ID}/config
+smartroom/{DEVICE_ID}/ack
+```
 
-## Nội dung cần bổ sung
+Username = clientId = DEVICE_ID. DEVICE_TOKEN là mật khẩu MQTT của node; khác tài khoản web, tài khoản backend và mã nhận thiết bị. Không commit secrets.h; file local có sẵn được giữ nguyên, khi đổi từ bản cũ cần bổ sung TOPIC_ACK và kiểm tra toàn bộ topic theo mẫu mới.
 
-- Mã nguồn nạp vào board, entry point `setup()`/`loop()` hoặc tương đương.
-- `platformio.ini` nếu dùng PlatformIO; nếu dùng Arduino IDE, ghi phiên bản ESP32 board package, thư viện và board target trong README.
-- File cấu hình mẫu cho Wi-Fi, device ID, broker, topic, MQTT credential và CA nếu dùng TLS; không commit mật khẩu thật.
-- Hướng dẫn compile/flash, Serial baud và kết quả compile với phiên bản công cụ đã dùng.
-- GPIO mapping khớp sơ đồ trong `../hardware/`; cách thử cảm biến/actuator riêng trước khi nối backend.
+## Kiểm tra build
 
-## Hợp đồng với phần mềm
+Compile ngày 02/12/2026 với ESP32 Dev Module và secrets mẫu: PASS. RAM 46.480/327.680 byte (14,2%), flash 795.005/1.310.720 byte (60,7%). Không nạp hoặc thay firmware trên board trong lượt đồng bộ Git này. [Log build](../docs/experiments/firmware-build-20261202.txt).
 
-Đọc [MQTT-CONTRACT](../docs/MQTT-CONTRACT.md) và [HARDWARE-INTEGRATION](../docs/HARDWARE-INTEGRATION.md). Dùng đúng JSON hiện tại, không tự thêm key vào schema strict.
+## Hành vi của bản bàn giao
 
-1. Kết nối Wi-Fi, đồng bộ giờ, tạo bootId mới mỗi lần boot; seq tăng trong cùng boot.
-2. Kết nối broker bằng tài khoản riêng đã provision, subscribe command/config của đúng device ID.
-3. Đọc DHT, gửi temperature/humidity và reported state; publish heartbeat, khai báo LWT. Không gửi NaN hay số đo giả khi cảm biến lỗi.
-4. Nhận lệnh có commandId/expiresAt, kiểm tra hết hạn và chống thực hiện trùng; chỉ ACK applied sau khi xử lý thành công, gửi failed khi không làm được.
-5. Auto dùng ngưỡng có hysteresis tại board; Manual điều khiển rõ true/false. Lưu cấu hình/mode trong NVS.
-6. Reconnect và subscribe lại, báo fault khi lỗi, chỉ báo fault:null sau phục hồi thực sự. Xác định chính sách output khi reset/mất mạng.
+- DHT, LDR và MQ-2 được đọc mỗi 2 giây; telemetry định kỳ 5 giây và ngay sau kết nối/lệnh/cấu hình.
+- Telemetry gồm deviceId, bootId, seq, timestamp UTC, readings.temperature/humidity/lightPercent/gasRaw và state.fan/light/buzzer/mode.
+- NTP đồng bộ giờ; NVS giữ mode và các ngưỡng qua reset.
+- Status online/firmware/fault gửi lúc kết nối; LWT báo mất kết nối. Telemetry định kỳ cũng cập nhật last_seen ở backend.
+- Nhận envelope kind/payload/commandId cho config và actuator; phản hồi ACK applied/failed với trạng thái đầu ra.
+- Quạt, đèn và gas dùng ngưỡng bật/tắt có hysteresis; nhiệt/gas được ưu tiên khi yêu cầu tắt quạt/còi xung đột cảnh báo.
+- Lệnh tay khóa đầu ra **không giới hạn thời gian** cho tới khi có lệnh khác hoặc lưu lại cấu hình AUTO. Bản này không thực thi manualOverrideSeconds=300 của simulator/backend.
+- Wi-Fi/MQTT reconnect dùng vòng chờ. PubSubClient publish QoS 0, subscribe command/config QoS 1 và đăng ký LWT QoS 1.
 
-Nếu chưa có buffer telemetry khi mất Wi-Fi thì ghi rõ **chưa hỗ trợ đồng bộ bù**; backend chấp nhận gói cũ không đồng nghĩa firmware đã có bộ đệm.
-
-## Bằng chứng cần nộp
-
-Ghi firmware version, board/chân, thời gian thử, log Serial đã che credential và video luồng cảm biến → MQTT → DB/web → lệnh → actuator/ACK. Theo [TEST-PLAN](../docs/TEST-PLAN.md), đánh dấu PASS/FAIL/N/A dựa trên thử thật. Một ESP32 gắn nhiều cảm biến vẫn là một node vật lý.
-
-Docker server không cần firmware để build; bài nộp toàn hệ thống vẫn cần mã firmware này.
+Xem [REVIEW.md](REVIEW.md) để đối chiếu các khác biệt giữa sketch bàn giao và hợp đồng backend. MQ-2 là ADC raw 0–4095; LDR là phần trăm tương đối. Ngưỡng mặc định cần phù hợp với số nền của mạch.

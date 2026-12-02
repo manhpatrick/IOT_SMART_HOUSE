@@ -1,10 +1,10 @@
 # MQTT contract — ESP32 ↔ Backend
 
-**Chính sách điều khiển mới:** bật/tắt từ xa và tự động cùng hoạt động, không chọn mode loại trừ. Envelope thêm automaticEnabled=true; lệnh actuator tay có manualOverrideSeconds=300 và safetyPriority=true. Cảnh báo ưu tiên, sau lease quay về ngưỡng tự động. Trường mode trong ví dụ cũ là dữ liệu tương thích, không dùng để ngừng rule local. Firmware cần cập nhật theo [HYBRID-CONTROL](HYBRID-CONTROL.md); sketch legacy chưa triển khai.
+**Điều khiển:** backend/simulator có lease 300 giây; bản firmware bàn giao giữ khóa manual tới khi có lệnh khác hoặc lưu cấu hình AUTO. Envelope, topic và ACK được mô tả bên dưới; các khác biệt thực thi xem [HYBRID-CONTROL](HYBRID-CONTROL.md) và [REVIEW](../firmware/REVIEW.md).
 
 Phạm vi vật lý của nhóm: **một ESP32**. Profile `climate` nhận chung DHT (nhiệt độ/độ ẩm), LDR (ánh sáng) và MQ-2 (gas), điều khiển quạt/còi/đèn. Profile `lighting` riêng chỉ LDR/LED vẫn giữ để tương thích. Các ví dụ node-01/node-02 minh họa loại node, không bắt buộc hai board. Node ghép MQTTX hiện dùng `hw-climate-01`, profile climate. Chi tiết [một node đa cảm biến](ONE-NODE-MULTISENSOR.md).
 
-Firmware nhóm cung cấp có cả DHT11/MQ-2/LDR/LED/quạt/còi trên một board. BE/FE đã nhận đủ nhóm cảm biến trên climate; firmware còn dùng giao thức cũ và phải sửa transport/ACK trước khi ghép. Xem [review firmware](../firmware/REVIEW.md). Không có cửa hoặc servo trong phạm vi này.
+Firmware nhóm bàn giao tích hợp DHT11/MQ-2/LDR/LED/quạt/còi trên một board và gửi telemetry/status/ACK theo cấu trúc NODO. Xem [firmware](../firmware/README.md). Không có cửa hoặc servo trong phạm vi này.
 
 ## Topic
 
@@ -64,7 +64,7 @@ ESP32 thiết lập LWT trước CONNECT:
 { "online": false }
 ```
 
-Khi kết nối và mỗi 10 giây:
+Payload status khi kết nối (các client có thể bổ sung heartbeat định kỳ 10 giây):
 
 ```json
 { "online": true, "firmware": "1.0.0", "fault": null }
@@ -107,7 +107,7 @@ Lighting payload: `{ "mode": "AUTO", "lightOn": 30, "lightOff": 45 }`.
 - Climate AUTO: nhiệt độ ≥ fanOn thì bật quạt; ≤ fanOff thì tắt; giữa hai ngưỡng giữ trạng thái. Đèn bật khi lightPercent ≤ lightOn, tắt khi ≥ lightOff. Phối hợp còi nhiệt/gas theo GAS-ALARM; gas ưu tiên cả Manual/Auto.
 - Lighting AUTO: sáng ≤ lightOn thì bật LED; ≥ lightOff thì tắt; giữa hai ngưỡng giữ trạng thái.
 - `mode` trong các ví dụ là trường tương thích dữ liệu cũ; với automaticEnabled=true không được dùng MANUAL để ngừng rule/bảo vệ. Giữ đầu ra theo lease của lệnh tay rồi quay về tự động như HYBRID-CONTROL.
-- Lưu cấu hình vào NVS nếu cần giữ qua lần reset; vẫn chạy Auto khi mất server.
+- Bản bàn giao lưu ngưỡng/mode vào NVS. Vòng chờ reconnect tạm dừng đọc cảm biến; xem REVIEW của firmware.
 
 ## ACK
 

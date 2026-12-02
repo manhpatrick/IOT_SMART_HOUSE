@@ -4,10 +4,10 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/manhpatrick/H-th-ng-IOT-th-ng-minh.git"
+    "url": "git+https://github.com/manhpatrick/IOT_SMART_HOUSE.git"
   },
   "type": "module",
-  "description": "Smart home IoT: Express, MongoDB, MQTT, PWA and local anomaly detection",
+  "description": "Smart home IoT: ESP32, Express, MongoDB, MQTT, desktop web and local anomaly detection",
   "engines": {
     "node": ">=24.0.0"
   },

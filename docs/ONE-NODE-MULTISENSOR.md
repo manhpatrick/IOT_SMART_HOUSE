@@ -59,4 +59,4 @@ Thử lần lượt: một JSON chứa đủ readings → cùng một record/ID/
 
 `npm test` có multisensor.test.js; browser QA kiểm tra biểu đồ bốn chỉ số, đèn manual/voice trên cùng node và mobile. Simulator có đủ số đo nhưng phải ghi nguồn demo, không coi là cảm biến thật.
 
-**Firmware trong repo vẫn legacy:** BE/FE đã hỗ trợ node kết hợp; sketch chưa đổi topic/envelope/heartbeat/ACK/NTP/NVS như [REVIEW](../firmware/REVIEW.md). Nhóm phần cứng cần sửa theo contract và compile/flash/kiểm chứng mạch trước khi demo đầu cuối. Việc mở rộng phần mềm không tự cập nhật chương trình đã nạp trong ESP32.
+**Firmware bàn giao:** một sketch gửi cả temperature/humidity/lightPercent/gasRaw và state.fan/light/buzzer theo một Device ID. Có status, ACK, NTP và NVS. [Hướng dẫn cấu hình](../firmware/README.md), [đối chiếu hành vi](../firmware/REVIEW.md).

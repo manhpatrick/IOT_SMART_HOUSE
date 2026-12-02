@@ -1,14 +1,6 @@
-# Đối chiếu yêu cầu đồ án và trạng thái bàn giao
+# Đối chiếu yêu cầu đồ án và bản bàn giao
 
-Ngày rà soát ban đầu: **13/11/2026**, theo đề “IoT và ứng dụng” nhóm đã cung cấp, đặc biệt mục 4, 5.2, 5.3, 6–8. Đây là kiểm tra repository và thực nghiệm phần mềm, không phải xác nhận của giảng viên. Không suy ra đã triển khai thực tế chỉ từ việc có thư mục hay mã nguồn.
-
-**Rà soát lại 16/11/2026:** người dùng xác nhận đã ghép phần cứng. Cần đồng bộ bản firmware đang nạp vì sketch trong repo vẫn legacy; các mô tả chưa ghép ngày 13–14/11 dưới đây giữ bối cảnh lịch sử, không phủ định xác nhận mới. Web hiện chỉ desktop; KDE dùng tối thiểu 6 mẫu giờ hợp lệ/1 ngày để đánh giá sơ bộ và có seed khởi tạo trong Docker local. Test phần mềm mới chạy đạt 56/56. Kịch bản và việc cần check theo đề: [EXAM-GUIDE](EXAM-GUIDE.md).
-
-**Cập nhật 14/11/2026:** Docker local đã build/chạy, MQTT lab đã nhận số đo MQTTX. Đã nhận firmware nền, tách secrets và ghi GPIO; chưa compile/nạp hay ghép BE vì topic/JSON còn khác. Trạng thái tổng hợp: [CURRENT-STATUS.md](CURRENT-STATUS.md); chi tiết [firmware/REVIEW.md](../firmware/REVIEW.md).
-
-## Phạm vi một ESP32
-
-Mục 4.2 yêu cầu **ít nhất một thiết bị vật lý**; từ hai node đối với nhóm bốn thành viên là **khuyến nghị**. Firmware đã nhận dùng một ESP32 với DHT11/MQ-2/LDR/LED/quạt/còi; BE/FE đã mở rộng climate nhận chung ba nhóm cảm biến; firmware cần sửa giao thức theo [ONE-NODE-MULTISENSOR](ONE-NODE-MULTISENSOR.md). Chưa có bằng chứng compile/board thật. Một board gắn nhiều cảm biến vẫn là một node vật lý.
+Cập nhật 02/12/2026 theo đề IoT và ứng dụng. Nhóm đã ghép và demo mô hình một ESP32; firmware bàn giao được lưu trong repo. Hai node cho nhóm bốn người là khuyến nghị, mức tối thiểu của đề là một thiết bị vật lý.
 
 ## AI đáp ứng bảy nội dung trình bày như thế nào?
 
@@ -32,37 +24,21 @@ Không có nhãn độc lập trong dữ liệu train thực thì report để d
 
 Mã: `backend/src/ai/`, `backend/src/services/ai.service.js`, `database/models/ai-*`, `login-event.model.js`, `account-alert.model.js`, `frontend/public/assets/ai-panel.js`. Chi tiết: [AI-GUIDE](AI-GUIDE.md). Kết quả đã lưu: [báo cáo synthetic](experiments/ai-synthetic-report.json). Tái hiện: `npm run ai:demo` (xuất file mới vào `.artifacts/`, không sửa Atlas).
 
-## Docker và realtime
 
-| Hạng mục | Đã có | Còn thiếu để ghi nhận hoàn thành |
-| --- | --- | --- |
-| Docker | Local build/runtime, app/MongoDB healthy, web và API đã kiểm tra; Compose HTTPS có cấu hình | Minh chứng nộp bài, persistence sau down/up, HTTPS công khai, model sau restart và ESP32 thật |
-| Broker | Mosquitto lab 1884, account BE/node, cấp quyền và telemetry MQTTX đã chạy | Test ACL sai topic, khóa client, ACK hai chiều và TLS/board thật; broker chạy ngoài Compose |
-| Realtime | MQTT → DB → WS báo dữ liệu đổi → API scoped → cập nhật FE, polling khi socket đứt; cold/stale/offline và ACK timeout | Đo độ trễ sensor→dashboard, command→ACK, mất gói/reconnect và chạy ổn định trên phần cứng; có code chưa đủ kết luận đạt độ trễ |
+## Docker, realtime và hồ sơ
 
-Firmware **không cần nằm trong container**. Để đáp ứng mục Docker, cần triển khai và chứng minh phần mềm chạy trong container; không bắt buộc Docker hóa ESP32/Atlas/broker. Bằng chứng end-to-end vẫn cần board thực dù app đã chạy Docker. Xem [deployment/README](../deployment/README.md) cho lệnh và ca D01–D06.
+| Nội dung | Thành phần tương ứng |
+| --- | --- |
+| Thiết bị | ESP32, DHT11, LDR, MQ-2, đèn/quạt/còi; firmware và cấu hình mẫu trong firmware/ |
+| Giao thức | MQTT topic telemetry/status/command/config/ack, REST API và WebSocket |
+| Quản lý | User/role, nhà/phòng, claim/invite, lifecycle, cấu hình, lịch sử, cảnh báo và audit |
+| Phần mềm | Express, MongoDB, web desktop ba role, RNN và KDE |
+| Docker | App/MongoDB local, MQTT overlay; broker ngoài container |
+| Hồ sơ | Bao_cao_IOT.docx, sơ đồ sequence, sơ đồ nối dây và ảnh mô hình |
+| Kiểm thử tự động | 56/56 ca đạt ngày 30/11; log ở docs/experiments/ |
 
-## Đối chiếu phần bắt buộc và bài nộp
+[Trạng thái bàn giao](CURRENT-STATUS.md), [kiểm thử](VALIDATION.md), [kịch bản demo](EXAM-GUIDE.md), [sơ đồ và ảnh](../firmware/image/README.md).
 
-| Mục đề | Hiện có trong repo | Thiếu/chưa kiểm chứng |
-| --- | --- | --- |
-| 4.1 Phân tích bài toán | Phạm vi nhà/phòng, vai trò, nghiệp vụ trong README/HOMES-AND-MOBILE | Hoàn thiện báo cáo mục tiêu định lượng, ràng buộc giá/nguồn/mạng, nhu cầu và lý do cần IoT |
-| 4.2 Thiết bị | MQTT contract, checklist bàn giao một ESP32 | Firmware compile/flash được, mạch hoạt động, heartbeat/reconnect/Auto thực |
-| 4.3 Giao thức | Topics, payload, ID, timestamp, QoS, ACK, timeout, chống trùng; adapter MQTT | Thực nghiệm ESP32 + broker; TLS và ACL thực |
-| 4.4 Backend | User/role, nhà/phòng, lifecycle, cấu hình, telemetry, lịch sử, CSV, cảnh báo, lệnh/ACK, audit | Demo thao tác trên board thật; kiểm tra khóa credential tại broker, không chỉ từ chối ở BE |
-| 4.5 Bảo mật | Hash mật khẩu, session, CSRF, validation, phân quyền chéo nhà và viewer; tests quyền/invalid input | Bằng chứng TLS, credential riêng board, ACL broker; threat model và kiểm chứng triển khai |
-| 4.6 Giao diện | Web desktop admin, operator/viewer; browser tests; đã bỏ PWA/mobile | Thử các role, phân quyền và luồng điều khiển trên board; mobile không thuộc phạm vi hiện tại |
-| 6 Phân tích/thiết kế | Mô tả API/MQTT/lifecycle/quyền, sơ đồ luồng phần cứng và ERD nhà/phòng trong HOMES-AND-MOBILE | Hoàn thiện bộ thiết kế thống nhất: bối cảnh, use case, các lớp/kiến trúc, mạch vật lý, triển khai, ERD toàn hệ thống gồm AI, ít nhất 2 sequence, sơ đồ trạng thái, ma trận quyền và threat model |
-| 7 Kiểm thử | 56 test tự động backend/AI chạy đạt ngày 16/11; scripts browser và kế hoạch D/T/A/S | Kết quả đo thực, log/ảnh/video, các chỉ tiêu độ trễ/mất gói/ổn định; retained status T19 còn cần kiểm chứng |
-| 8.1 Repository | Đã chia thư mục, scripts/cấu hình, firmware nền đã tách secrets và GPIO theo mã | Firmware chưa tương thích BE, thiếu BOM/wiring/ảnh; cần lịch sử đóng góp từng thành viên, tag/release cuối và quyền giảng viên nếu private |
-| 8.2–8.4 | Tài liệu kỹ thuật và kịch bản test/demo | Báo cáo hoàn chỉnh 20–30 trang, bảng phân công, slide 8–12 trang, demo trực tiếp và video dự phòng |
+## Hướng phát triển
 
-OTA, CI/CD, monitoring tập trung, tối ưu năng lượng và các mục 5.3 khác là hướng tùy chọn; không mặc định phải làm hết. AI và Docker không thay thế yêu cầu thiết bị thật/luồng đầu cuối. Khôi phục telemetry bị mất mạng cần buffer trong firmware; hiện chỉ có xử lý/dedup gói cũ phía BE nên chưa gọi là đồng bộ offline hoàn chỉnh.
-
-## Thứ tự hoàn thiện đề xuất
-
-1. Hai bạn phần cứng bàn giao firmware + BOM/GPIO/sơ đồ/ảnh cho một board; nối broker theo contract, chạy E2E và các ca reconnect/ACK/khóa client.
-2. Chạy Docker local, ghi D01–D04; triển khai HTTPS và broker truy cập được nếu demo điều khiển từ xa.
-3. Thu nhiều phiên dữ liệu ESP32 bình thường và sự kiện lab có nhãn; train RNN, giữ test độc lập, ghi forecast/detection/độ trễ. Không cố tạo tình huống nguy hiểm để lấy dữ liệu.
-4. Tích lũy lịch sử login thực; fixture chỉ dùng minh họa thuật toán và kiểm thử. Ghi rõ khác biệt này khi bảo vệ.
-5. Hoàn thiện bộ thiết kế, kết quả đo, báo cáo/slide; mỗi thành viên commit phần việc; chốt release sau khi kiểm thử trên máy sạch.
+HTTPS/MQTT TLS công khai, OTA, buffer telemetry offline, sao lưu/khôi phục và mở rộng tải nhiều replica. Thu thêm dữ liệu cảm biến có nhãn và lịch sử đăng nhập thực để đánh giá AI. Các khác biệt về manual, thời gian và reconnect của sketch hiện tại được mô tả cụ thể tại [REVIEW](../firmware/REVIEW.md).

@@ -1,17 +1,13 @@
-# Điều khiển từ xa cùng quy tắc tự động
+# Điều khiển từ xa và quy tắc tự động
 
-Không còn chọn Auto/Manual trong giao diện. Operator bật/tắt đầu ra khi active/online, broker kết nối và không có lệnh pending. Cảnh báo cảm biến luôn chạy. Admin chỉ giám sát và quản lý lifecycle/cấu hình ngưỡng.
+Operator gửi lệnh khi node active/online, broker kết nối và không có lệnh pending. Admin giám sát, quản lý lifecycle và cấu hình ngưỡng. Bảo vệ gas/nhiệt ưu tiên các yêu cầu tắt đầu ra có xung đột.
 
-## Ưu tiên
+## Backend và simulator
 
-1. Cảnh báo gas giữ còi bật; nhiệt độ cảnh báo ưu tiên quạt/còi. Không tắt còi khi gas còn cảnh báo, không tắt quạt/còi khi số đo nhiệt độ mới còn cảnh báo.
-2. Lệnh tay đã được ACK giữ giá trị yêu cầu tối đa 300 giây theo từng đầu ra. Sau khi điều kiện cảnh báo hết, thời hạn còn lại của lệnh tay vẫn có hiệu lực.
-3. Hết thời hạn, đầu ra trở lại các ngưỡng tự động/hysteresis đã cấu hình. Không tự phát lại lệnh quá hạn sau reconnect.
+Envelope có automaticEnabled=true; lệnh user/voice thêm manualOverrideSeconds=300 và safetyPriority=true. Backend lưu lease sau ACK. Simulator giữ đầu ra tối đa 300 giây, sau đó quay về ngưỡng tự động; cảnh báo nhiệt/gas luôn ưu tiên. expiresAt là hạn tiếp nhận lệnh, không phải thời hạn giữ đầu ra.
 
-## Firmware phải cập nhật
+## Firmware nhóm bàn giao
 
-Envelope command/config có `automaticEnabled: true`. Command actuator từ user/voice thêm `manualOverrideSeconds: 300`, `safetyPriority: true`; payload vẫn là `{actuator,value}`, expiresAt vẫn là hạn nhận lệnh 15 giây, không phải thời hạn giữ đầu ra.
+Sketch tại firmware/esp32_sensor/esp32_sensor.ino giữ đầu ra manual không giới hạn thời gian cho tới khi người dùng gửi lệnh khác hoặc lưu lại cấu hình AUTO. Sketch không đọc trường manualOverrideSeconds. Khi mode=AUTO, các đầu ra không bị khóa chạy theo hysteresis; nhiệt/gas có thể ghi đè đầu ra khi cảnh báo.
 
-Firmware cần giữ lease theo từng output, đọc cảm biến và chạy bảo vệ local kể cả mất Wi-Fi/server; áp dụng output rồi ACK đúng trạng thái. Nếu trạng thái yêu cầu xung đột cảnh báo tại node, trả failed, không ACK applied sai. Mode cũ trong config được giữ để tương thích dữ liệu/client trước; không được dùng để tắt toàn bộ rule khi envelope automaticEnabled=true. UI mới không phát lệnh chuyển mode.
-
-BE lưu manual_overrides sau ACK, không áp dụng lạc quan; simulator đã chạy chính sách trên. Firmware legacy trong repo chưa có lease/envelope này, cần sửa/compile/flash và kiểm chứng thực tế; không khẳng định điều khiển vật lý đã hoàn thiện. Không cần xóa DB hoặc tạo lại node.
+Để demo trở lại tự động sau lệnh tay, lưu cấu hình AUTO trên web. Cần phân biệt hành vi sketch này với lease 300 giây trong simulator; xem [đối chiếu firmware](../firmware/REVIEW.md). Mã bàn giao đã được giữ nguyên trong lần đồng bộ.

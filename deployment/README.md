@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Đã có Dockerfile multi-stage, runtime user node, healthcheck, Compose local/HTTPS và `.dockerignore` loại secret/dữ liệu local khỏi image. **Docker local đã build và chạy thành công:** app/MongoDB healthy, API health và giao diện hoạt động. MQTT lab đã kết nối Mosquitto Windows cổng 1884 và nhận số đo từ MQTTX. Chưa có thực nghiệm ESP32 thật, bản HTTPS công khai hoặc test down/up bảo toàn toàn bộ dữ liệu/model. Trạng thái chi tiết: [CURRENT-STATUS](../docs/CURRENT-STATUS.md).
+Dockerfile multi-stage, runtime user node, healthcheck và Compose local/HTTPS đã có. Docker local build/chạy thành công, app/MongoDB healthy, API và giao diện hoạt động. Nhóm đã ghép và demo mô hình ESP32; broker Mosquitto lab chạy trên laptop, ngoài container. [Trạng thái hệ thống](../docs/CURRENT-STATUS.md).
 
 Firmware chạy trên ESP32, không chạy trong container server và không cần copy vào image. Hai cấu hình dưới đây đều chạy AI bằng Node worker trong app; không có container Python/GPU. Broker Mosquitto vẫn nằm ngoài Compose.
 
@@ -57,14 +57,14 @@ MQTT_URL trong container phải trỏ tới broker thực: hostname công khai/T
 
 ## 3. Minh chứng để hoàn tất mục Docker
 
-| Ca | Bằng chứng cần lưu | Hiện tại |
+| Ca | Nội dung kiểm tra | Cách kiểm tra / phạm vi |
 | --- | --- | --- |
 | D01 | Docker/Compose version, build log, image ID, commit mã nguồn | Build local đã qua; bổ sung ảnh/log vào báo cáo nộp |
 | D02 | `compose ps` app/Mongo healthy; health API trả 200 | Đã kiểm tra healthy và HTTP 200 |
 | D03 | Đăng nhập, FE/AI panel, WebSocket trong container | Login và trang telemetry đã thử trên container; bổ sung minh chứng đầy đủ các màn/AI |
-| D04 | Down/up giữ dữ liệu trong volume; AI model vẫn có sau restart | Chưa chạy |
-| D05 | Với HTTPS: domain, chứng chỉ, cookie và truy cập từ điện thoại | Chưa chạy |
-| D06 | Với phần cứng: ESP32 → broker → app container → web → command → ACK | Chưa chạy |
+| D04 | Down/up giữ dữ liệu trong volume và model | Đối chiếu bản ghi/model trước và sau restart; không dùng down -v nếu giữ dữ liệu |
+| D05 | HTTPS: domain, chứng chỉ, cookie | Áp dụng khi triển khai HTTPS công khai; bản demo LAN dùng HTTP/MQTT |
+| D06 | ESP32 → broker → app container → web → command → ACK | Dùng một ESP32 đã ghép; quan sát số đo và trạng thái đầu ra theo từng thao tác |
 
 D01–D04 chứng minh triển khai phần mềm bằng Docker; D05 cần cho bản HTTPS/điện thoại từ xa; D06 là bằng chứng tích hợp IoT thật. Không bắt buộc container hóa firmware, cũng không bắt buộc container hóa mọi dịch vụ bên ngoài để gọi là triển khai Docker. Dùng broker ngoài vẫn cần cung cấp cấu hình và cách tái hiện.
 

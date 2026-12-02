@@ -26,6 +26,6 @@ Khi mất mạng/đổi nhà/đổi node/đổi trang/ẩn ứng dụng thì d�
 
 `npm run test:remote-ui` dùng mock SpeechRecognition để kiểm tra nhận văn bản, preview/confirm/cancel, lỗi quyền micro, lệnh không hỗ trợ, ACK, offline, mobile và viewer. Đây là test luồng ứng dụng, **không chứng minh chất lượng nhận giọng nói thực**. `npm test` có kiểm tra voice channel giữ quyền, không bypass Manual và source/audit.
 
-Cần thử thêm micro thật trên điện thoại/trình duyệt của nhóm, qua HTTPS, giọng nói thật và lệnh với ESP32 thật. Không cần sửa firmware chỉ vì thêm giao diện voice nếu firmware đã đáp ứng MQTT-CONTRACT; firmware legacy hiện trong repo vẫn cần sửa transport/ACK như review đã ghi.
+Voice sử dụng SpeechRecognition của trình duyệt, xem trước và xác nhận trước khi gửi. Nút bấm và voice dùng cùng API/MQTT/ACK; firmware không cần xử lý âm thanh. Xem [bản firmware bàn giao](../firmware/README.md).
 
 Tham khảo: [SpeechRecognition và giới hạn trình duyệt](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition), [continuous=false](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/continuous).

@@ -1,6 +1,6 @@
 # Demo và kiểm tra trước thi — một ESP32
 
-Rà soát 16/11/2026 theo đề bài nhóm cung cấp, đặc biệt mục 4.2–4.6, 5.2, 6–8. Người dùng xác nhận **phần cứng đã ghép với hệ thống**. Đây là kế hoạch thử; không tự đánh dấu các ca phần cứng PASS khi chưa có kết quả/log riêng.
+Cập nhật 02/12/2026. Nhóm đã ghép phần cứng và hoàn tất demo. Tài liệu này tổ chức các bước trình diễn một ESP32 và các tình huống kiểm tra.
 
 ## 1. Phạm vi cần nói đúng
 
@@ -14,7 +14,7 @@ Rà soát 16/11/2026 theo đề bài nhóm cung cấp, đặc biệt mục 4.2�
 
 ## 2. Chuẩn bị trước khi lên demo
 
-1. Đồng bộ **firmware đang nạp trên board** vào repo cùng thư viện/phiên bản, cấu hình mẫu và GPIO. Sketch hiện lưu trong repo vẫn tự ghi là legacy; không mặc định đó là đúng bản vừa ghép. Không commit secrets.h/mật khẩu thật.
+1. Mở [firmware bàn giao](../firmware/README.md), kiểm tra cấu hình mẫu, Device ID, các topic và GPIO. Giữ secrets.h/mật khẩu thật ngoài Git.
 2. Chốt Device ID, firmware version, nhà/phòng của operator và broker host/port. Nếu ESP32 dùng broker laptop thì dùng IP LAN laptop, không dùng 127.0.0.1 hay host.docker.internal.
 3. Mở Docker Desktop và giữ broker đang chạy. Từ gốc repo chạy:
 
@@ -212,4 +212,4 @@ Khi đo phi chức năng, ghi phương pháp và dữ liệu thô: sensor→web 
 
 Ngoài mã nguồn, check đủ: sơ đồ bối cảnh/use case, kiến trúc và các lớp, sơ đồ khối/nối dây, triển khai, ERD, API/MQTT, ít nhất hai sequence (telemetry và command–ACK), lifecycle, ma trận quyền, threat model; BOM/ảnh mạch, báo cáo 20–30 trang theo khuyến nghị, slide 8–12 trang, bảng phân công, video dự phòng, GitHub và tag/release cuối. Chưa làm OTA/buffer đồng bộ offline thì ghi hạn chế, không cần làm tất cả hướng nâng cao mục 5.3.
 
-Ghi từng ca vào [DEMO-RESULTS.csv](DEMO-RESULTS.csv) với actual/trạng thái/bằng chứng; giữ NOT_RUN nếu chưa thử, không tự PASS từ việc đã ghép phần cứng. Chi tiết ca lỗi ở [TEST-PLAN](TEST-PLAN.md); lượt tập dài ở [DEMO-RUNBOOK](DEMO-RUNBOOK.md).
+Ghi ngày chạy, actual và minh chứng theo [mẫu kết quả](DEMO-RESULTS-TEMPLATE.csv). Chi tiết tình huống tại [TEST-PLAN](TEST-PLAN.md); lượt tập dài tại [DEMO-RUNBOOK](DEMO-RUNBOOK.md).

@@ -1,143 +1,306 @@
-// Imported legacy firmware; NOT compatible with the current NODO MQTT contract yet.
-// See firmware/REVIEW.md before flashing or connecting to the backend.
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
-#include "DHT.h"
-
-//  THÔNG TIN WI-FI & MQTT
+#include <DHT.h>
+#include <Preferences.h>
+#include <time.h>
 #include "secrets.h"
 
-// ================= CẤU HÌNH PHẦN CỨNG =================
-#define PIN_MQ2       34
-#define PIN_LDR       35
-#define PIN_DHT       16
-#define PIN_BUZZER    18
-#define PIN_LED       19
-#define PIN_RELAY     23
+// ================= CẤU HÌNH CHÂN PHẦN CỨNG =================
+#define DHTPIN        16
+#define DHTTYPE       DHT11
+#define MQ2_PIN       34
+#define LDR_PIN       35
+#define RELAY_FAN_PIN 23
+#define BUZZER_PIN    18
+#define LED_PIN       19
 
-#define DHTTYPE DHT11
-DHT dht(PIN_DHT, DHTTYPE);
+#define RELAY_ON      HIGH
+#define RELAY_OFF     LOW
 
-// CẤU HÌNH RELAY ACTIVE HIGH (JUMPER CẮM VÀO VỊ TRÍ H)
-#define RELAY_ON   HIGH
-#define RELAY_OFF  LOW
+#define FIRMWARE_VER  "1.0.0"
 
-// ================= NGƯỠNG CẤU HÌNH MẶC ĐỊNH =================
-// Vì đã đảo logic: Càng sáng -> số càng cao (tối đa 4095), Càng tối -> số càng nhỏ (về sát 0)
-// Ngưỡng 1200: Khi trời tối dưới mức này thì tự động bật đèn LED
-int lightThreshold    = 1200;
-int gasThreshold      = 1200; // Trên 1200 hú còi cảnh báo
-float tempThreshold   = 30.0; // Trên 30.0 độ C tự động bật quạt
-bool autoMode         = true; // true: tự động theo cảm biến | false: chỉnh tay trên web
-
-// ================= BIẾN TRẠNG THÁI THIẾT BỊ =================
-bool ledState = false;
-bool fanState = false;
-bool decommissioned = false; // Cờ khóa thiết bị vĩnh viễn
-
-float nhietDo = 0.0;
-float doAm    = 0.0;
-int gasVal    = 0;
-int lightVal  = 0;
-
+// ================= ĐỐI TƯỢNG & BIẾN TOÀN CỤC =================
+DHT dht(DHTPIN, DHTTYPE);
 WiFiClient espClient;
 PubSubClient client(espClient);
+Preferences prefs;
 
-unsigned long prevDhtMillis = 0;
-unsigned long prevPubMillis = 0;
-unsigned long prevBuzzerMillis = 0;
-bool buzzerBeep = false;
+// Cấu hình mặc định (đồng bộ từ NODO Backend)
+String mode = "AUTO";
+float fanOn = 30.0;
+float fanOff = 27.0;
+float temperatureAlert = 38.0;
+int gasThreshold = 1200;
+int gasClearThreshold = 1000;
+int lightOn = 30;
+int lightOff = 45;
 
-// ================= HÀM XỬ LÝ LỆNH TỪ SERVER (CALLBACK) =================
-void mqttCallback(char* topic, byte* payload, unsigned int length) {
-  if (decommissioned) return;
+// Trạng thái thiết bị chấp hành
+bool fanState = false;
+bool buzzerState = false;
+bool lightState = false;
+bool gasAlarmActive = false;
 
-  StaticJsonDocument<256> doc;
-  DeserializationError error = deserializeJson(doc, payload, length);
-  if (error) return;
+// Ghi đè thủ công vô thời hạn (giữ nguyên cho đến khi người dùng bấm đổi lại hoặc lưu cấu hình AUTO)
+bool manualFanLock = false;
+bool manualLightLock = false;
+bool manualBuzzerLock = false;
 
-  String top = String(topic);
+// Định danh phiên khởi động & bộ đếm bản tin
+String bootId = "";
+unsigned long seqCounter = 0;
+unsigned long lastTelemetryMs = 0;
+unsigned long lastSensorReadMs = 0;
 
-  // 1. Nhận lệnh điều khiển Bật/Tắt thiết bị thủ công từ Web
-  if (top == TOPIC_COMMAND) {
-    const char* dev = doc["device"];
-    if (dev == nullptr || !doc["state"].is<int>()) return;
-    int state = doc["state"];
-    if ((strcmp(dev, "led") != 0 && strcmp(dev, "fan") != 0) || (state != 0 && state != 1)) return;
-    autoMode = false;
+float currentTemp = 28.0;
+float currentHum = 65.0;
+int currentLightPercent = 50;
+int currentGasRaw = 400;
+bool dhtFault = false;
 
-    if (strcmp(dev, "led") == 0) {
-      ledState = (state == 1);
-      digitalWrite(PIN_LED, ledState ? HIGH : LOW);
+// ================= HÀM ĐỒNG BỘ THỜI GIAN ISO-8601 =================
+void setupTime() {
+  configTime(0, 0, "pool.ntp.org", "time.nist.gov");
+  Serial.print("Dang dong bo gio NTP");
+  struct tm timeinfo;
+  int retry = 0;
+  while (!getLocalTime(&timeinfo) && retry < 20) {
+    delay(500);
+    Serial.print(".");
+    retry++;
+  }
+  Serial.println(retry < 20 ? " OK!" : " Timeout!");
+}
+
+String getIsoTimestamp() {
+  struct tm timeinfo;
+  if (!getLocalTime(&timeinfo)) {
+    return "2026-11-15T08:00:00Z";
+  }
+  char buf[30];
+  strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%SZ", &timeinfo);
+  return String(buf);
+}
+
+// ================= LƯU / TẢI CẤU HÌNH NVS =================
+void loadConfig() {
+  prefs.begin("nodo-cfg", true);
+  mode = prefs.getString("mode", "AUTO");
+  fanOn = prefs.getFloat("fanOn", 30.0);
+  fanOff = prefs.getFloat("fanOff", 27.0);
+  temperatureAlert = prefs.getFloat("tempAlert", 38.0);
+  gasThreshold = prefs.getInt("gasThresh", 1200);
+  gasClearThreshold = prefs.getInt("gasClear", 1000);
+  lightOn = prefs.getInt("lightOn", 30);
+  lightOff = prefs.getInt("lightOff", 45);
+  prefs.end();
+}
+
+void saveConfig() {
+  prefs.begin("nodo-cfg", false);
+  prefs.putString("mode", mode);
+  prefs.putFloat("fanOn", fanOn);
+  prefs.putFloat("fanOff", fanOff);
+  prefs.putFloat("tempAlert", temperatureAlert);
+  prefs.putInt("gasThresh", gasThreshold);
+  prefs.putInt("gasClear", gasClearThreshold);
+  prefs.putInt("lightOn", lightOn);
+  prefs.putInt("lightOff", lightOff);
+  prefs.end();
+}
+
+// ================= ĐIỀU KHIỂN PHẦN CỨNG =================
+void applyOutputs() {
+  digitalWrite(RELAY_FAN_PIN, fanState ? RELAY_ON : RELAY_OFF);
+  digitalWrite(BUZZER_PIN, buzzerState ? HIGH : LOW);
+  digitalWrite(LED_PIN, lightState ? HIGH : LOW);
+}
+
+void readSensors() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (!isnan(t) && !isnan(h) && t >= -40.0 && t <= 80.0 && h >= 0.0 && h <= 100.0) {
+    currentTemp = round(t * 10.0) / 10.0;
+    currentHum = round(h * 10.0) / 10.0;
+    dhtFault = false;
+  } else {
+    dhtFault = true;
+  }
+
+  int ldrRaw = analogRead(LDR_PIN);
+  currentLightPercent = constrain(map(ldrRaw, 0, 4095, 100, 0), 0, 100);
+  currentGasRaw = constrain(analogRead(MQ2_PIN), 0, 4095);
+}
+
+void evaluateAutomation() {
+  // 1. Đánh giá cảnh báo Gas có trễ (Hysteresis)
+  if (currentGasRaw >= gasThreshold) {
+    gasAlarmActive = true;
+  } else if (gasAlarmActive && currentGasRaw <= gasClearThreshold) {
+    gasAlarmActive = false;
+  }
+
+  // 2. Logic tự động khi ở chế độ AUTO và đầu ra chưa bị người dùng khóa thủ công
+  if (mode == "AUTO") {
+    if (!manualFanLock) {
+      if (currentTemp >= fanOn) fanState = true;
+      else if (currentTemp <= fanOff) fanState = false;
     }
-    else if (strcmp(dev, "fan") == 0) {
-      fanState = (state == 1);
-      digitalWrite(PIN_RELAY, fanState ? RELAY_ON : RELAY_OFF);
+
+    if (!manualLightLock) {
+      if (currentLightPercent <= lightOn) lightState = true;
+      else if (currentLightPercent >= lightOff) lightState = false;
+    }
+
+    if (!manualBuzzerLock) {
+      buzzerState = false;
     }
   }
 
-  // 2. Nhận thay đổi cấu hình ngưỡng hoặc khóa thiết bị vĩnh viễn
-  else if (top == TOPIC_CONFIG) {
-    if (doc.containsKey("decommission") && doc["decommission"] == true) {
-      Serial.println("\n[CANH BAO] Thiet bi da bi DECOMMISSION (KHOA VINH VIEN)!");
-      decommissioned = true;
-      digitalWrite(PIN_LED, LOW);
-      digitalWrite(PIN_RELAY, RELAY_OFF);
-      digitalWrite(PIN_BUZZER, LOW);
-      client.publish(TOPIC_STATUS, "{\"status\":\"decommissioned\"}", true);
-      client.disconnect();
+  // 3. Ưu tiên an toàn cao nhất (Safety Override)
+  if (currentTemp >= temperatureAlert) {
+    fanState = true;
+    buzzerState = true;
+  }
+  if (gasAlarmActive) {
+    buzzerState = true;
+  }
+
+  applyOutputs();
+}
+
+// ================= GỬI BẢN TIN MQTT ĐÚNG SCHEMA =================
+void publishStatus(bool isOnline) {
+  StaticJsonDocument<192> doc;
+  doc["online"] = isOnline;
+  doc["firmware"] = FIRMWARE_VER;
+  if (dhtFault) {
+    doc["fault"] = "Cam bien DHT11 khong phan hoi";
+  } else {
+    doc["fault"] = nullptr;
+  }
+
+  char payload[192];
+  serializeJson(doc, payload);
+  client.publish(TOPIC_STATUS, payload, true);
+}
+
+void publishAck(const char* commandId, const char* status, const char* message) {
+  StaticJsonDocument<384> doc;
+  doc["commandId"] = commandId;
+  doc["status"] = status;
+  doc["message"] = message;
+
+  JsonObject state = doc.createNestedObject("state");
+  state["fan"] = fanState;
+  state["buzzer"] = buzzerState;
+  state["light"] = lightState;
+  state["mode"] = mode;
+
+  char payload[384];
+  serializeJson(doc, payload);
+  client.publish(TOPIC_ACK, payload, false);
+}
+
+void publishTelemetry() {
+  StaticJsonDocument<512> doc;
+  doc["deviceId"] = DEVICE_ID;
+  doc["bootId"] = bootId;
+  doc["seq"] = seqCounter++;
+  doc["timestamp"] = getIsoTimestamp();
+
+  JsonObject readings = doc.createNestedObject("readings");
+  readings["temperature"] = currentTemp;
+  readings["humidity"] = currentHum;
+  readings["lightPercent"] = currentLightPercent;
+  readings["gasRaw"] = currentGasRaw;
+
+  JsonObject state = doc.createNestedObject("state");
+  state["fan"] = fanState;
+  state["buzzer"] = buzzerState;
+  state["light"] = lightState;
+  state["mode"] = mode;
+
+  char payload[512];
+  serializeJson(doc, payload);
+  bool ok = client.publish(TOPIC_TELEMETRY, payload, false);
+  Serial.print(ok ? "[Telemetry OK] " : "[Telemetry FAIL] ");
+  Serial.println(payload);
+}
+
+// ================= NHẬN LỆNH & CẤU HÌNH TỪ WEB =================
+void mqttCallback(char* topic, byte* message, unsigned int length) {
+  StaticJsonDocument<512> doc;
+  DeserializationError err = deserializeJson(doc, message, length);
+  if (err) {
+    Serial.println("[MQTT] Loi parse JSON");
+    return;
+  }
+
+  const char* commandId = doc["commandId"] | "";
+  const char* kind = doc["kind"] | "";
+  JsonObject payload = doc["payload"];
+
+  if (String(kind) == "config" && !payload.isNull()) {
+    if (payload.containsKey("mode")) mode = payload["mode"].as<String>();
+    if (payload.containsKey("fanOn")) fanOn = payload["fanOn"].as<float>();
+    if (payload.containsKey("fanOff")) fanOff = payload["fanOff"].as<float>();
+    if (payload.containsKey("temperatureAlert")) temperatureAlert = payload["temperatureAlert"].as<float>();
+    if (payload.containsKey("gasThreshold")) gasThreshold = payload["gasThreshold"].as<int>();
+    if (payload.containsKey("gasClearThreshold")) gasClearThreshold = payload["gasClearThreshold"].as<int>();
+    if (payload.containsKey("lightOn")) lightOn = payload["lightOn"].as<int>();
+    if (payload.containsKey("lightOff")) lightOff = payload["lightOff"].as<int>();
+
+    // Khi người dùng lưu lại cấu hình AUTO thì nhả khóa thủ công để chạy lại theo ngưỡng
+    if (mode == "AUTO") {
+      manualFanLock = false;
+      manualLightLock = false;
+      manualBuzzerLock = false;
+    }
+
+    saveConfig();
+    evaluateAutomation();
+    if (strlen(commandId) > 0) publishAck(commandId, "applied", "Da cap nhat cau hinh");
+    publishTelemetry();
+    return;
+  }
+
+  if (String(kind) == "actuator" && !payload.isNull()) {
+    String actuator = payload["actuator"] | "";
+    bool value = payload["value"] | false;
+
+    // Chặn tắt còi/quạt nếu đang báo động nguy hiểm
+    if (!value && actuator == "buzzer" && (gasAlarmActive || currentTemp >= temperatureAlert)) {
+      if (strlen(commandId) > 0) publishAck(commandId, "failed", "Dang bao dong an toan, khong cho phep tat coi");
+      return;
+    }
+    if (!value && actuator == "fan" && currentTemp >= temperatureAlert) {
+      if (strlen(commandId) > 0) publishAck(commandId, "failed", "Nhiet do dang vuot nguong bao dong");
       return;
     }
 
-    if (doc.containsKey("lightThresh")) lightThreshold = doc["lightThresh"];
-    if (doc.containsKey("gasThresh"))   gasThreshold   = doc["gasThresh"];
-    if (doc.containsKey("tempThresh"))  tempThreshold  = doc["tempThresh"];
-    if (doc.containsKey("autoMode"))    autoMode       = doc["autoMode"];
-  }
-}
-
-// ================= KẾT NỐI LẠI MQTT (LWT & TOKEN) =================
-void reconnectMQTT() {
-  if (decommissioned) return;
-
-  while (!client.connected()) {
-    Serial.print("Dang ket noi MQTT Broker...");
-
-    String willTopic = String(TOPIC_STATUS);
-    const char* willMessage = "{\"status\":\"offline\"}";
-
-    // Kết nối xác thực bằng Token và cấu hình bản tin LWT
-    if (client.connect(DEVICE_ID, DEVICE_ID, DEVICE_TOKEN, willTopic.c_str(), 1, true, willMessage)) {
-      Serial.println(" Thanh cong!");
-      client.publish(TOPIC_STATUS, "{\"status\":\"online\"}", true);
-      client.subscribe(TOPIC_COMMAND);
-      client.subscribe(TOPIC_CONFIG);
-    } else {
-      Serial.print(" That bai, rc=");
-      Serial.print(client.state());
-      Serial.println(" Thu lai sau 3 giay...");
-      delay(3000);
+    // Bật/tắt thiết bị và khóa trạng thái thủ công vô thời hạn cho đến khi người dùng bấm đổi lại
+    if (actuator == "fan") {
+      fanState = value;
+      manualFanLock = true;
+    } else if (actuator == "light") {
+      lightState = value;
+      manualLightLock = true;
+    } else if (actuator == "buzzer") {
+      buzzerState = value;
+      manualBuzzerLock = true;
     }
+
+    applyOutputs();
+    if (strlen(commandId) > 0) publishAck(commandId, "applied", "Da thuc thi lenh");
+    publishTelemetry();
   }
 }
 
-void setup() {
-  Serial.begin(115200);
-
-  pinMode(PIN_BUZZER, OUTPUT);
-  pinMode(PIN_LED, OUTPUT);
-  pinMode(PIN_RELAY, OUTPUT);
-
-  // Mức tắt ban đầu: xuất LOW để Relay mức H không bị kích hoạt
-  digitalWrite(PIN_BUZZER, LOW);
-  digitalWrite(PIN_LED, LOW);
-  digitalWrite(PIN_RELAY, RELAY_OFF);
-
-  dht.begin();
-
-  // Kết nối Wi-Fi chống treo bộ nhớ cache
-  Serial.print("\nDang ket noi WiFi: ");
+// ================= KẾT NỐI WI-FI & MQTT =================
+void setupWiFi() {
+  Serial.print("Dang ket noi WiFi ");
   Serial.println(ssid);
   WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
@@ -146,80 +309,67 @@ void setup() {
     Serial.print(".");
   }
   Serial.println("\nWiFi Connected! IP: " + WiFi.localIP().toString());
+}
 
-  // Thiết lập MQTT Client
+void reconnectMQTT() {
+  while (!client.connected()) {
+    Serial.print("Dang ket noi MQTT Broker... ");
+    // Last Will Testament (LWT) đúng chuẩn 3 trường của Backend
+    const char* lwtPayload = "{\"online\":false,\"firmware\":\"1.0.0\",\"fault\":\"Mat ket noi dot ngot\"}";
+    if (client.connect(DEVICE_ID, DEVICE_ID, DEVICE_TOKEN, TOPIC_STATUS, 1, true, lwtPayload)) {
+      Serial.println("Thanh cong!");
+      client.subscribe(TOPIC_COMMAND, 1);
+      client.subscribe(TOPIC_CONFIG, 1);
+      publishStatus(true);
+      publishTelemetry();
+    } else {
+      Serial.print("That bai, rc=");
+      Serial.print(client.state());
+      Serial.println(" -> Thu lai sau 3s");
+      delay(3000);
+    }
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(RELAY_FAN_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+  applyOutputs();
+
+  dht.begin();
+  loadConfig();
+
+  // Tạo bootId duy nhất mỗi lần khởi động
+  bootId = String(DEVICE_ID) + "-" + String((uint32_t)esp_random(), HEX);
+
+  setupWiFi();
+  setupTime();
+
   client.setServer(mqtt_server, mqtt_port);
+  client.setBufferSize(1024);
   client.setCallback(mqttCallback);
-  client.setBufferSize(1024); // Allow a larger MQTT packet than the default buffer.
-  client.setKeepAlive(15); // Rút ngắn KeepAlive xuống 15s để nhận diện rút nguồn nhanh
 }
 
 void loop() {
-  if (decommissioned) {
-    delay(1000);
-    return;
+  if (WiFi.status() != WL_CONNECTED) {
+    setupWiFi();
   }
-
   if (!client.connected()) {
     reconnectMQTT();
   }
   client.loop();
 
-  unsigned long currentMillis = millis();
-
-  // 1. Đọc DHT11 định kỳ mỗi 2 giây
-  if (currentMillis - prevDhtMillis >= 2000) {
-    prevDhtMillis = currentMillis;
-    float h = dht.readHumidity();
-    float t = dht.readTemperature();
-    if (!isnan(h) && !isnan(t)) {
-      doAm = h;
-      nhietDo = t;
-    }
+  unsigned long now = millis();
+  if (now - lastSensorReadMs >= 2000) {
+    lastSensorReadMs = now;
+    readSensors();
+    evaluateAutomation();
   }
 
-  // 2. Đọc giá trị cảm biến Analog (Đảo chiều logic quang trở LDR)
-  gasVal = analogRead(PIN_MQ2);
-  lightVal = 4095 - analogRead(PIN_LDR); // Càng sáng -> số càng cao, Càng tối -> số càng thấp
-
-  // 3. Logic điều khiển Tự động (khi autoMode = true)
-  if (autoMode) {
-    // Khi trời tối (giá trị ánh sáng tụt xuống dưới ngưỡng lightThreshold) -> Bật đèn LED
-    ledState = (lightVal < lightThreshold);
-    digitalWrite(PIN_LED, ledState ? HIGH : LOW);
-
-    // Khi trời nóng vượt ngưỡng nhiệt độ -> Tự động bật quạt
-    fanState = (nhietDo > tempThreshold && nhietDo > 0.0);
-    digitalWrite(PIN_RELAY, fanState ? RELAY_ON : RELAY_OFF);
-  }
-
-  // 4. Còi cảnh báo khí gas (hoạt động độc lập)
-  if (gasVal > gasThreshold) {
-    if (currentMillis - prevBuzzerMillis >= 150) {
-      prevBuzzerMillis = currentMillis;
-      buzzerBeep = !buzzerBeep;
-      digitalWrite(PIN_BUZZER, buzzerBeep ? HIGH : LOW);
-    }
-  } else {
-    digitalWrite(PIN_BUZZER, LOW);
-  }
-
-  // 5. Gửi Telemetry lên Broker định kỳ mỗi 1.5 giây
-  if (currentMillis - prevPubMillis >= 1500) {
-    prevPubMillis = currentMillis;
-
-    StaticJsonDocument<256> doc;
-    doc["device_id"] = DEVICE_ID;
-    doc["temp"]      = nhietDo;
-    doc["hum"]       = doAm;
-    doc["gas"]       = gasVal;
-    doc["light"]     = lightVal;
-    doc["led"]       = ledState ? 1 : 0;
-    doc["fan"]       = fanState ? 1 : 0;
-    doc["alarm"]     = (gasVal > gasThreshold) ? 1 : 0;
-
-    char jsonBuffer[256];
-    serializeJson(doc, jsonBuffer);
-    client.publish(TOPIC_TELEMETRY, jsonBuffer);
+  if (now - lastTelemetryMs >= 5000) {
+    lastTelemetryMs = now;
+    publishTelemetry();
   }
 }

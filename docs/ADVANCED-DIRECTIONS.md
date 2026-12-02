@@ -1,6 +1,6 @@
 # Ba hướng nâng cao — demo một ESP32
 
-Tài liệu này mô tả implementation hiện tại; bảng đối chiếu đề và các phần còn thiếu ở [REQUIREMENTS-STATUS](REQUIREMENTS-STATUS.md). Phạm vi vật lý dự kiến là một ESP32 đọc DHT, điều khiển quạt/còi. Mục 4.2 bắt buộc ít nhất một thiết bị thật; hai node cho nhóm bốn người là khuyến nghị.
+Tài liệu này mô tả implementation hiện tại; bảng đối chiếu yêu cầu ở [REQUIREMENTS-STATUS](REQUIREMENTS-STATUS.md). Mô hình đã demo dùng một ESP32 đọc DHT11, LDR, MQ-2 và điều khiển quạt/đèn/còi. Mục 4.2 bắt buộc ít nhất một thiết bị thật; hai node cho nhóm bốn người là khuyến nghị.
 
 ## 1. Triển khai bằng Docker
 
@@ -32,7 +32,7 @@ Tài liệu này mô tả implementation hiện tại; bảng đối chiếu đ�
 
 **Đã có:** MQTT ingest, validation/dedup, MongoDB, WebSocket gửi thông báo cập nhật và frontend tải lại qua API có phân quyền. Khi socket đứt có polling, reconnect và banner mất mạng. Theo dõi heartbeat, broker connection, số đo stale/missing, fault, timeout và receipt ACK bền vững. Một lệnh pending/node; không xếp hàng lệnh manual offline để chạy bất ngờ khi kết nối lại.
 
-**Vai trò firmware:** đọc cảm biến, heartbeat/LWT, tự reconnect/subscribe, Auto local có hysteresis, xử lý commandId/expiresAt và ACK đúng kết quả. Firmware và buffer telemetry offline vẫn cần nhóm phần cứng bàn giao. Backend nhận gói cũ không chứng minh firmware đã có đồng bộ bù.
+**Vai trò firmware:** đọc cảm biến, gửi telemetry/status/ACK, nhận lệnh/cấu hình và điều khiển đầu ra theo ngưỡng. Bản nhóm bàn giao lưu NVS và tự reconnect; các đặc điểm manual, thời gian và vòng chờ mạng mô tả tại [REVIEW](../firmware/REVIEW.md). Buffer telemetry offline là hướng phát triển.
 
 **Thực nghiệm cần làm:** đo sensor publish → dashboard và bấm lệnh → ACK/actuator; tối thiểu nhiều lần, báo median/p95/max; kiểm tra mất mạng, trùng gói, stale, reset và chạy liên tục. Có code realtime chưa đồng nghĩa đã đạt mục tiêu độ trễ. Retained status online cũ vẫn là điểm cần xử lý/kiểm chứng ở R18.
 

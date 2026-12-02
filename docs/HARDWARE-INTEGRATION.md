@@ -124,7 +124,7 @@ $labCtrlExe = Join-Path $labMosquittoRoot 'mosquitto_ctrl.exe'
 
 Role `admin` do init tạo cho phép quản lý Dynamic Security và đọc các topic, nhưng **không tự có quyền publish topic ứng dụng**. Vì vậy cần role publish bổ sung trên; nếu thiếu bước này có thể đọc số đo nhưng không điều khiển được. Các role rộng này chỉ gán cho service backend được tin cậy, không gán cho board.
 
-Đây là quy trình setup cần chạy trên Mosquitto thật; repo chưa chạy các lệnh này thay nhóm. Nếu tạo dở rồi chạy lại gặp Already exists, kiểm tra client/role đã có, không xóa toàn bộ broker JSON để xử lý.
+Đây là quy trình cấu hình Mosquitto. Nếu tạo dở rồi chạy lại gặp Already exists, kiểm tra client/role đã có; không xóa toàn bộ broker JSON để xử lý.
 
 ### 4.3. Cấu hình Express
 
